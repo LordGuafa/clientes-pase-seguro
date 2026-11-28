@@ -1,0 +1,109 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks: [private]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  eventos:
+    build:
+      context: ../../Eventos y boletas
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      URL_BASE_DATOS: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      SECRETO_GATEWAY: ${GATEWAY_SECRET}
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [private]
+
+  compras:
+    build:
+      context: ../..
+      dockerfile: MID Compras/Dockerfile
+    restart: unless-stopped
+    environment:
+      URL_BASE_DATOS: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      SECRETO_GATEWAY: ${GATEWAY_SECRET}
+      QR_SECRET: ${QR_SECRET}
+      GATEWAY_URL: http://krakend:8080
+      GATEWAY_TOKEN_PATH: /token
+      CLIENT_ID: ${CLIENT_ID_COMPRAS}
+      CLIENT_SECRET: ${CLIENT_SECRET_COMPRAS}
+      TICKETMASTER_API_KEY: ${TICKETMASTER_API_KEY}
+      TICKETMASTER_EVENTOS: ${TICKETMASTER_EVENTOS}
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [private]
+
+  acceso:
+    build:
+      context: ../../Acceso y reventa
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      MONGODB_URI: mongodb://mongo:27017/acceso_reventa
+      QR_SECRET: ${QR_SECRET}
+      GATEWAY_URL: http://krakend:8080
+      GATEWAY_SECRET: ${GATEWAY_SECRET}
+      GATEWAY_TOKEN_PATH: /token
+      CLIENT_ID: ${CLIENT_ID_ACCESO}
+      CLIENT_SECRET: ${CLIENT_SECRET_ACCESO}
+      QR_API_URL: https://quickchart.io/qr
+    depends_on:
+      mongo: {condition: service_healthy}
+    networks: [private]
+
+  krakend:
+    image: krakend:2.10
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      FC_ENABLE: 1
+      GATEWAY_SECRET: ${GATEWAY_SECRET}
+      JWT_JWK_URL: ${JWT_JWK_URL}
+      JWT_ISSUER: ${JWT_ISSUER}
+      JWT_AUDIENCE: ${JWT_AUDIENCE}
+    volumes:
+      - ../krakend.json:/etc/krakend/krakend.json:ro
+    depends_on:
+      eventos: {condition: service_started}
+      compras: {condition: service_started}
+      acceso: {condition: service_started}
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/__health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+networks:
+  private:
+    driver: bridge
+volumes:
+  postgres_data:
+  mongo_data:
