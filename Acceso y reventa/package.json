@@ -6,8 +6,11 @@
   "scripts": {
     "dev": "tsx watch --env-file=.env src/main.ts",
     "build": "tsc",
+    "seed": "tsx --env-file=.env seeds/seed.ts",
     "start": "node dist/main.js",
-    "test": "vitest run",
+    "test": "vitest run --config vitest.config.ts",
+    "test:unit": "vitest run --config vitest.config.ts test/unit",
+    "test:integration": "vitest run --config vitest.config.ts test/integration",
     "lint": "eslint .",
     "lint:openapi": "redocly lint openapi/crud-accesos-reventas.yaml openapi/mid-acceso-reventa.yaml openapi/acceso-reventa.yaml"
   },
