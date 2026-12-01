@@ -1,0 +1,32 @@
+[
+  {
+    "name": "acceso-reventa",
+    "path": "Acceso y reventa",
+    "stack": "node",
+    "install": "corepack enable && pnpm install --frozen-lockfile",
+    "check": "pnpm lint && pnpm exec tsc --noEmit && pnpm test && pnpm lint:openapi",
+    "context": "Acceso y reventa",
+    "dockerfile": "Acceso y reventa/Dockerfile",
+    "watch": ["Acceso y reventa/"]
+  },
+  {
+    "name": "eventos-boletas",
+    "path": "Eventos y boletas",
+    "stack": "python",
+    "install": "python -m pip install --upgrade pip && python -m pip install -e \".[test]\"",
+    "check": "python -m pytest -q",
+    "context": "Eventos y boletas",
+    "dockerfile": "Eventos y boletas/Dockerfile",
+    "watch": ["Eventos y boletas/"]
+  },
+  {
+    "name": "mid-compras",
+    "path": "MID Compras",
+    "stack": "python",
+    "install": "python -m pip install --upgrade pip && python -m pip install -e \"../Eventos y boletas[test]\"",
+    "check": "python -m pytest tests -q",
+    "context": ".",
+    "dockerfile": "MID Compras/Dockerfile",
+    "watch": ["MID Compras/", "Eventos y boletas/"]
+  }
+]

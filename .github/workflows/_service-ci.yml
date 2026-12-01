@@ -1,0 +1,69 @@
+name: CI de un servicio
+
+on:
+  workflow_call:
+    inputs:
+      name:       { required: true, type: string }
+      path:       { required: true, type: string }
+      stack:      { required: true, type: string }
+      install:    { required: true, type: string }
+      check:      { required: true, type: string }
+      context:    { required: true, type: string }
+      dockerfile: { required: true, type: string }
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: ${{ inputs.name }}
+    runs-on: ubuntu-latest
+    env:
+      # La prueba de integración de Acceso y reventa se omite sola si falta esta variable
+      MONGO_TEST_URI: mongodb://localhost:27017/pase-seguro-test
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    steps:
+      - uses: actions/checkout@v4
+
+      - if: inputs.stack == 'node'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - if: inputs.stack == 'python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        working-directory: ${{ inputs.path }}
+        env:
+          INSTALL_CMD: ${{ inputs.install }}
+        run: bash -ec "$INSTALL_CMD"
+
+      - name: Esperar a MongoDB
+        if: inputs.stack == 'node'
+        run: |
+          for i in $(seq 1 30); do
+            (echo > /dev/tcp/127.0.0.1/27017) 2>/dev/null && exit 0
+            sleep 2
+          done
+          echo "MongoDB no respondió a tiempo"
+          exit 1
+
+      - name: Lint, tipos y pruebas
+        working-directory: ${{ inputs.path }}
+        env:
+          CHECK_CMD: ${{ inputs.check }}
+        run: bash -ec "$CHECK_CMD"
+
+      - name: Construir imagen
+        env:
+          NAME: ${{ inputs.name }}
+          CONTEXT: ${{ inputs.context }}
+          DOCKERFILE: ${{ inputs.dockerfile }}
+        run: docker build -f "$DOCKERFILE" -t "$NAME:ci" "$CONTEXT"

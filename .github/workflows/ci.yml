@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, dev]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.detect.outputs.services }}
+      gateway: ${{ steps.detect.outputs.gateway }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: detect
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: bash .github/scripts/changed.sh "$BASE" "$HEAD" >> "$GITHUB_OUTPUT"
+
+  services:
+    needs: changes
+    if: needs.changes.outputs.services != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.services) }}
+    uses: ./.github/workflows/_service-ci.yml
+    with:
+      name: ${{ matrix.service.name }}
+      path: ${{ matrix.service.path }}
+      stack: ${{ matrix.service.stack }}
+      install: ${{ matrix.service.install }}
+      check: ${{ matrix.service.check }}
+      context: ${{ matrix.service.context }}
+      dockerfile: ${{ matrix.service.dockerfile }}
+
+  gateway:
+    needs: changes
+    if: needs.changes.outputs.gateway == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar el compose de despliegue
+        working-directory: gateway/deploy
+        run: docker compose --env-file .env.example config -q
+      - name: Validar la configuración de KrakenD
+        run: |
+          docker run --rm \
+            -e FC_ENABLE=1 \
+            -e GATEWAY_SECRET=ci \
+            -e JWT_JWK_URL=https://example.com/jwks.json \
+            -e JWT_ISSUER=ci \
+            -e JWT_AUDIENCE=ci \
+            -v "$PWD/gateway/krakend.json:/etc/krakend/krakend.json:ro" \
+            krakend:2.10 check -c /etc/krakend/krakend.json
+
+  # Único check que se exige en la protección de las ramas
+  ci-ok:
+    if: always()
+    needs: [changes, services, gateway]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: echo "$NEEDS" | jq -e 'all(.[]; .result == "success" or .result == "skipped")'

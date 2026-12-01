@@ -1,0 +1,126 @@
+name: Deploy
+
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+permissions:
+  contents: read
+
+# Un solo despliegue a la vez: la VM ejecuta todo el stack con docker compose
+concurrency:
+  group: deploy-vm
+  cancel-in-progress: false
+
+jobs:
+  changes:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.detect.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+      - id: detect
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          MERGE: ${{ github.event.pull_request.merge_commit_sha }}
+        run: bash .github/scripts/changed.sh "$BASE" "$MERGE" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: changes
+    if: needs.changes.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write   # solo se usa si MANAGE_NSG == 'true' (login OIDC a Azure)
+    env:
+      SHA: ${{ github.event.pull_request.merge_commit_sha }}
+      VM_HOST: ${{ vars.VM_HOST }}
+      VM_USER: ${{ vars.VM_USER }}
+    steps:
+      # --- Opcional: abrir el puerto 22 del NSG solo para la IP de este runner ---
+      - name: Login en Azure
+        if: vars.MANAGE_NSG == 'true'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Abrir SSH para la IP de este runner
+        if: vars.MANAGE_NSG == 'true'
+        env:
+          AZURE_RG: ${{ vars.AZURE_RG }}
+          AZURE_NSG: ${{ vars.AZURE_NSG }}
+        run: |
+          RUNNER_IP=$(curl -fsS https://api.ipify.org)
+          az network nsg rule create -g "$AZURE_RG" --nsg-name "$AZURE_NSG" \
+            -n AllowSSHGitHubRunner --priority 105 --direction Inbound --access Allow \
+            --protocol Tcp --destination-port-ranges 22 \
+            --source-address-prefixes "$RUNNER_IP/32"
+
+      # --- SSH ---
+      - name: Preparar SSH
+        env:
+          SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          printf '%s\n' "$SSH_KEY" > "$RUNNER_TEMP/id_deploy"
+          printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          echo "SSH_CMD=ssh -i $RUNNER_TEMP/id_deploy -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes -o ConnectTimeout=15 $VM_USER@$VM_HOST" >> "$GITHUB_ENV"
+
+      - name: Esperar a que la VM acepte SSH
+        run: |
+          for i in $(seq 1 8); do
+            $SSH_CMD true && exit 0
+            echo "SSH aún no disponible (intento $i)"; sleep 10
+          done
+          exit 1
+
+      - name: Desplegar en la VM
+        id: desplegar
+        run: |
+          $SSH_CMD "bash -s -- '$SHA'" <<'REMOTE'
+          set -euo pipefail
+          SHA="$1"
+          cd "$HOME/pase-seguro"
+          git rev-parse HEAD > "$HOME/.pase-seguro.prev"
+          git fetch --prune origin
+          git checkout --detach "$SHA"
+          bash gateway/deploy/deploy.sh
+          REMOTE
+
+      - name: Prueba de humo (gateway)
+        id: humo
+        run: |
+          curl --fail --silent --show-error --retry 12 --retry-delay 10 --retry-all-errors \
+            "http://$VM_HOST:8080/__health"
+
+      - name: Volver a la versión anterior si algo falló
+        if: failure() && (steps.desplegar.conclusion == 'failure' || steps.humo.conclusion == 'failure')
+        run: |
+          $SSH_CMD 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          cd "$HOME/pase-seguro"
+          PREV=$(cat "$HOME/.pase-seguro.prev")
+          git checkout --detach "$PREV"
+          bash gateway/deploy/deploy.sh
+          REMOTE
+
+      # --- Limpieza (siempre) ---
+      - name: Borrar llaves temporales
+        if: always()
+        run: rm -f "$RUNNER_TEMP/id_deploy" "$RUNNER_TEMP/known_hosts"
+
+      - name: Cerrar el SSH abierto en el NSG
+        if: always() && vars.MANAGE_NSG == 'true'
+        env:
+          AZURE_RG: ${{ vars.AZURE_RG }}
+          AZURE_NSG: ${{ vars.AZURE_NSG }}
+        run: az network nsg rule delete -g "$AZURE_RG" --nsg-name "$AZURE_NSG" -n AllowSSHGitHubRunner
