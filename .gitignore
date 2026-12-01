@@ -1,3 +1,5 @@
 .vscode/
 .opencode/
 .env
+/gateway/deploy/.env.local
+/.codex/config.toml

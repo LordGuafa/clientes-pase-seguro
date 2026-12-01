@@ -84,7 +84,7 @@ chmod 600 .env
 nano .env
 ```
 
-Completa contraseñas aleatorias largas (por ejemplo `openssl rand -hex 32`), IDs/secretos entregados por Entra/Keycloak y una URL JWKS real. Nunca subas `.env`. `TICKETMASTER_API_KEY` es opcional; si no se usa, deja `TICKETMASTER_EVENTOS={}`.
+Completa contraseñas aleatorias largas (por ejemplo `openssl rand -hex 32`), IDs y secretos entregados por tu proveedor OAuth y una URL JWKS real. Nunca subas `.env`. `TICKETMASTER_API_KEY` es opcional; si no se usa, deja `TICKETMASTER_EVENTOS={}`.
 
 ## 5. Desplegar y validar
 
@@ -111,7 +111,7 @@ Para actualizaciones: `git pull`, `docker compose build --pull`, `docker compose
 - Se usa configuración JSON versionada, timeout global de 3 s, logs stdout, healthcheck y red privada.
 - `modifier/martian` agrega la cabecera interna desde la configuración; el cliente no recibe el secreto. Los servicios no deben publicarse directamente.
 - El validador JWT usa issuer/audience/JWKS parametrizados. KrakenD CE no debe usarse para emitir tokens.
-- Los scopes de `openapi_extra` del MID no se convierten automáticamente en autorización por ruta. Si la versión CE instalada no soporta la validación de claims/roles requerida por tu política, mantén el JWT en un gateway/API Management compatible o implementa un plugin soportado; **no** supongas que `scopes` limita acceso. La configuración actual valida firma, issuer y audience, y la autorización fina debe estar en Entra/Keycloak o en un componente dedicado.
+- KrakenD exige permisos por ruta mediante el claim configurado en `JWT_ROLES_CLAIM`. El proveedor OAuth asigna estos permisos a cada cliente.
 
 ## 7. Operación, costos y respaldo
 
@@ -136,3 +136,47 @@ Para eliminar **todo** el entorno (incluidos discos, IP y datos), verifica dos v
 ```bash
 az group delete -n "$RG" --yes --no-wait
 ```
+## Entorno local y variables de staging
+
+Desde la raíz, con Docker Desktop y Python 3.12:
+
+```powershell
+py -3.12 gateway/deploy/prepare-local.py
+docker compose -p pase-seguro-local --env-file gateway/deploy/.env.local -f gateway/deploy/compose.yml -f gateway/deploy/compose.local.yml up -d --build --wait
+py -3.12 gateway/deploy/check-local.py
+```
+
+El overlay local inicia Keycloak e importa tres clientes OAuth de desarrollo: `compras`, `acceso` y `demo`. El gateway escucha en `127.0.0.1:8080`. La prueba crea una compra local y verifica autorización y confirmación. Ticketmaster se habilita con `TICKETMASTER_API_KEY` y el mapa `TICKETMASTER_EVENTOS`.
+
+Para staging, usa el Compose base y un archivo de entorno externo al repositorio. Las imágenes `EVENTOS_IMAGE`, `COMPRAS_IMAGE` y `ACCESO_IMAGE` pueden apuntar a los tags o digests de ACR. Usa `POSTGRES_URL` y `MONGODB_URI` para bases privadas externas, o conserva los servicios de datos de Compose. Configura `GATEWAY_BIND_IP` con la IP privada de la VM si el proxy HTTPS reside en otro nodo de la VNet. El proxy debe ser el punto de entrada público.
+
+Desde la VM de staging, con acceso de lectura al ACR y resolución DNS privada del registro:
+
+```bash
+docker compose --env-file /ruta/staging.env -f gateway/deploy/compose.yml pull eventos compras acceso krakend docs
+docker compose --env-file /ruta/staging.env -f gateway/deploy/compose.yml up -d --no-build --wait
+```
+
+Configura `OAUTH_TOKEN_HOST`, `OAUTH_TOKEN_PATH`, `JWT_ISSUER`, `JWT_JWK_URL`, `JWT_AUDIENCE` y `JWT_ROLES_CLAIM` para un proveedor HTTPS que acepte `client_credentials` sin un parámetro `scope` obligatorio y emita los permisos `accesos:leer`, `boletas:leer` y `boletas:escribir`. Asigna tambi?n `accesos:leer`, `accesos:leer-intentos` y `accesos:escribir` al cliente de Acceso para sus llamadas al CRUD. Prepara una identidad de pruebas con el permiso `demo` si necesitas las rutas de la demostración. Conserva `JWT_ALLOW_HTTP_JWK=false` en staging. Los secretos de OAuth, QR y gateway se configuran por entorno.
+
+### Referencia interactiva con Scalar
+
+Con el stack local levantado, desde la raíz:
+
+```powershell
+docker compose -p pase-seguro-local --env-file gateway/deploy/.env.local -f gateway/deploy/compose.yml -f gateway/deploy/compose.local.yml up -d --build --wait
+```
+
+Abre [Scalar local](http://127.0.0.1:8080/docs) o descarga el [contrato OpenAPI](http://127.0.0.1:8080/docs/openapi.json). Para probar una operación protegida, selecciona OAuth 2.0 y usa el cliente de desarrollo `demo` con `CLIENT_SECRET_DEMO` de `.env.local`. También puedes pegar un JWT obtenido con `POST /token`. Scalar usa las rutas reales del mismo KrakenD, como `GET /eventos`, con los permisos definidos para cada operaci?n.
+
+Cuando cambien los contratos, exporta el OpenAPI de Eventos y regenera el documento. El script requiere Python 3.12 y PyYAML.
+
+```powershell
+$eventosSpec = Join-Path ([IO.Path]::GetTempPath()) 'pase-seguro-eventos.openapi.json'
+docker compose -p pase-seguro-local --env-file gateway/deploy/.env.local -f gateway/deploy/compose.yml -f gateway/deploy/compose.local.yml exec -T krakend wget -qO- http://eventos:8001/openapi.json | Set-Content -Encoding utf8 $eventosSpec
+py -3.12 gateway/docs/build-openapi.py $eventosSpec
+```
+
+El generador cruza los contratos de Eventos, Compras y Acceso con las rutas de KrakenD. Reconstruye la imagen `docs` después de regenerar el contrato.
+
+En staging, configura `DOCS_IMAGE` con la imagen de documentaci?n publicada en ACR. El mismo host HTTPS sirve la API y `/docs` a trav?s de KrakenD. El contenedor de Scalar permanece en la red privada de Compose. Si la referencia es interna, restringe `/docs` y sus recursos en el proxy HTTPS.

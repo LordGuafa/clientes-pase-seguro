@@ -28,24 +28,31 @@ services:
       retries: 12
 
   eventos:
+    image: ${EVENTOS_IMAGE:-pase-seguro-local-eventos}
     build:
       context: ../../Eventos y boletas
       dockerfile: Dockerfile
     restart: unless-stopped
     environment:
-      URL_BASE_DATOS: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      URL_BASE_DATOS: ${POSTGRES_URL:-postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}}
       SECRETO_GATEWAY: ${GATEWAY_SECRET}
     depends_on:
       postgres: {condition: service_healthy}
     networks: [private]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8001/health/ready', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
 
   compras:
+    image: ${COMPRAS_IMAGE:-pase-seguro-local-compras}
     build:
       context: ../..
       dockerfile: MID Compras/Dockerfile
     restart: unless-stopped
     environment:
-      URL_BASE_DATOS: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      URL_BASE_DATOS: ${POSTGRES_URL:-postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}}
       SECRETO_GATEWAY: ${GATEWAY_SECRET}
       QR_SECRET: ${QR_SECRET}
       GATEWAY_URL: http://krakend:8080
@@ -56,16 +63,18 @@ services:
       TICKETMASTER_EVENTOS: ${TICKETMASTER_EVENTOS}
     depends_on:
       postgres: {condition: service_healthy}
+      eventos: {condition: service_healthy}
     networks: [private]
 
   acceso:
+    image: ${ACCESO_IMAGE:-pase-seguro-local-acceso}
     build:
       context: ../../Acceso y reventa
       dockerfile: Dockerfile
     restart: unless-stopped
     environment:
       PORT: 3000
-      MONGODB_URI: mongodb://mongo:27017/acceso_reventa
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/acceso_reventa}
       QR_SECRET: ${QR_SECRET}
       GATEWAY_URL: http://krakend:8080
       GATEWAY_SECRET: ${GATEWAY_SECRET}
@@ -78,28 +87,42 @@ services:
     networks: [private]
 
   krakend:
-    image: krakend:2.10
+    image: ${KRAKEND_IMAGE:-krakend:2.10}
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "${GATEWAY_BIND_IP:-127.0.0.1}:${GATEWAY_PORT:-8080}:8080"
     environment:
       FC_ENABLE: 1
       GATEWAY_SECRET: ${GATEWAY_SECRET}
       JWT_JWK_URL: ${JWT_JWK_URL}
       JWT_ISSUER: ${JWT_ISSUER}
       JWT_AUDIENCE: ${JWT_AUDIENCE}
+      JWT_ROLES_CLAIM: ${JWT_ROLES_CLAIM:-permissions}
+      JWT_ALLOW_HTTP_JWK: ${JWT_ALLOW_HTTP_JWK:-false}
+      EVENTOS_URL: ${EVENTOS_URL:-http://eventos:8001}
+      COMPRAS_URL: ${COMPRAS_URL:-http://compras:8002}
+      ACCESO_URL: ${ACCESO_URL:-http://acceso:3000}
+      OAUTH_TOKEN_HOST: ${OAUTH_TOKEN_HOST:-http://identity:8080}
+      OAUTH_TOKEN_PATH: ${OAUTH_TOKEN_PATH:-/realms/pase-seguro/protocol/openid-connect/token}
+      DOCS_URL: ${DOCS_URL:-http://docs:8080}
     volumes:
       - ../krakend.json:/etc/krakend/krakend.json:ro
     depends_on:
-      eventos: {condition: service_started}
-      compras: {condition: service_started}
-      acceso: {condition: service_started}
+      eventos: {condition: service_healthy}
+      compras: {condition: service_healthy}
+      acceso: {condition: service_healthy}
     networks: [private]
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/__health"]
       interval: 15s
       timeout: 5s
       retries: 5
+
+  docs:
+    image: ${DOCS_IMAGE:-pase-seguro-local-docs}
+    build: ../docs
+    networks: [private]
+    restart: unless-stopped
 
 networks:
   private:
