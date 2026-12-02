@@ -2,6 +2,8 @@
 
 API CRUD de Eventos y boletas para el clúster Pase seguro.
 
+[MID Compras](mid-compras/README.md) se despliega como un servicio independiente y comparte los modelos y la base de datos del CRUD.
+
 ## Responsabilidad
 
 Este proyecto implementa exclusivamente:

@@ -48,8 +48,8 @@ services:
   compras:
     image: ${COMPRAS_IMAGE:-pase-seguro-local-compras}
     build:
-      context: ../..
-      dockerfile: MID Compras/Dockerfile
+      context: ../../Eventos y boletas
+      dockerfile: mid-compras/Dockerfile
     restart: unless-stopped
     environment:
       URL_BASE_DATOS: ${POSTGRES_URL:-postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}}

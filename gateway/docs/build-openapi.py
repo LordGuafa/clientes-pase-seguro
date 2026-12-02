@@ -37,7 +37,7 @@ def main(eventos_path):
     gateway = json.loads(rendered)
     data = [
         ("Eventos", "Eventos y boletas", read_json(eventos_path)),
-        ("Compras", "Compras", read_json(ROOT / "MID Compras/openapi.json")),
+        ("Compras", "Compras", read_json(ROOT / "Eventos y boletas/mid-compras/openapi.json")),
     ]
     acceso = ROOT / "Acceso y reventa/openapi"
     for prefix, name, filename in [

@@ -64,7 +64,7 @@ git clone REEMPLAZAR_URL_DEL_REPOSITORIO ~/pase-seguro
 cd ~/pase-seguro
 ```
 
-El compose de despliegue está en `gateway/deploy/compose.yml`. Eventos y Acceso construyen desde sus respectivas carpetas; el MID Compras usa la raíz del repositorio porque reutiliza el paquete de Eventos. KrakenD usa la imagen oficial `krakend:2.10`. No se levantan los compose locales por separado, evitando duplicar PostgreSQL o MongoDB.
+El compose de despliegue está en `gateway/deploy/compose.yml`. Eventos y MID Compras usan `Eventos y boletas/` como contexto de construcción. El MID usa su propio Dockerfile en `Eventos y boletas/mid-compras/` y reutiliza el paquete de Eventos. Acceso usa su propia carpeta. KrakenD usa la imagen oficial `krakend:2.10`. No se levantan los compose locales por separado, evitando duplicar PostgreSQL o MongoDB.
 
 ## 4. Identidad, token y secretos
 

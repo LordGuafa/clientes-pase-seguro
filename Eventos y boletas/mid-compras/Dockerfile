@@ -5,14 +5,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 # El MID reutiliza el paquete app de Eventos y boletas y su mismo modelo SQL.
-# El contexto de build es la raíz del repositorio (ver gateway/deploy/compose.yml).
-COPY ["Eventos y boletas/pyproject.toml", "./eventos/pyproject.toml"]
-COPY ["Eventos y boletas/app", "./eventos/app"]
-COPY ["MID Compras/requirements.txt", "./mid/requirements.txt"]
-RUN pip install --no-cache-dir "./eventos" "httpx>=0.28,<1"
+# El contexto de build es la carpeta Eventos y boletas.
+COPY pyproject.toml .
+COPY app ./app
+RUN pip install --no-cache-dir . "httpx>=0.28,<1"
 
-COPY ["Eventos y boletas/app", "./app"]
-COPY ["MID Compras/mid_compras", "./mid_compras"]
+COPY mid-compras/mid_compras ./mid_compras
 
 EXPOSE 8002
 HEALTHCHECK --interval=15s --timeout=3s --start-period=15s --retries=5 \

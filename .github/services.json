@@ -21,12 +21,12 @@
   },
   {
     "name": "mid-compras",
-    "path": "MID Compras",
+    "path": "Eventos y boletas/mid-compras",
     "stack": "python",
-    "install": "python -m pip install --upgrade pip && python -m pip install -e \"../Eventos y boletas[test]\"",
+    "install": "python -m pip install --upgrade pip && python -m pip install -e \"..[test]\"",
     "check": "python -m pytest tests -q",
-    "context": ".",
-    "dockerfile": "MID Compras/Dockerfile",
-    "watch": ["MID Compras/", "Eventos y boletas/"]
+    "context": "Eventos y boletas",
+    "dockerfile": "Eventos y boletas/mid-compras/Dockerfile",
+    "watch": ["Eventos y boletas/"]
   }
 ]
