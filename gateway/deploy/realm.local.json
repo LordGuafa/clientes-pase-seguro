@@ -1,0 +1,104 @@
+{
+  "realm": "pase-seguro",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "clients": [
+    {
+      "clientId": "compras",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${COMPRAS_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "permissions",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "permissions",
+            "claim.value": "[\"accesos:leer\"]",
+            "jsonType.label": "JSON",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "gateway-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "pase-seguro",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "acceso",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${ACCESO_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "permissions",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "permissions",
+            "claim.value": "[\"boletas:leer\",\"boletas:escribir\",\"accesos:leer\",\"accesos:leer-intentos\",\"accesos:escribir\"]",
+            "jsonType.label": "JSON",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "gateway-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "pase-seguro",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "demo",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${DEMO_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "permissions",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "permissions",
+            "claim.value": "[\"demo\"]",
+            "jsonType.label": "JSON",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "gateway-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "pase-seguro",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

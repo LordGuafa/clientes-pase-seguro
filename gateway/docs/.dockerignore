@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!nginx.conf
+!index.html
+!scalar-init.js
+!openapi.json

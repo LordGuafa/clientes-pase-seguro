@@ -1,0 +1,20 @@
+services:
+  identity:
+    image: quay.io/keycloak/keycloak:26.4.7
+    command: [start-dev, --import-realm, --hostname=http://identity:8080]
+    environment:
+      COMPRAS_SECRET: ${CLIENT_SECRET_COMPRAS:?}
+      ACCESO_SECRET: ${CLIENT_SECRET_ACCESO:?}
+      DEMO_SECRET: ${CLIENT_SECRET_DEMO:?}
+    volumes:
+      - ./realm.local.json:/opt/keycloak/data/import/pase-seguro-realm.json:ro
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8080; printf 'GET /realms/pase-seguro/.well-known/openid-configuration HTTP/1.1\r\nHost: identity:8080\r\nConnection: close\r\n\r\n' >&3; read -r status <&3; [[ $$status == *' 200 '* ]]"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+  krakend:
+    depends_on:
+      identity: {condition: service_healthy}
