@@ -3,3 +3,5 @@
 .env
 /gateway/deploy/.env.local
 /.codex/config.toml
+eventos.db
+*.egg-info
