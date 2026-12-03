@@ -35,7 +35,7 @@ Liderar no significa hacer todo el trabajo: las tareas del gateway se reparten e
 
 ### Si el líder no está disponible
 
-El suplente asume las mismas responsabilidades y permisos de aprobación. Los secretos de despliegue irán en GitHub Secrets y en `~/pase-seguro.env` de la VM, no en el equipo del líder, así que el suplente puede operar sin depender de él. Si el líder no responde en `<24 horas>`, cualquiera de los dos grupos puede pedir al suplente que asuma.
+El suplente asume las mismas responsabilidades y permisos de aprobación. Los secretos de despliegue están en GitHub (entorno `production`) y en `~/pase-seguro.env` de la VM, no en el equipo del líder, así que el suplente puede operar sin depender de él. Si el líder no responde en `<24 horas>`, cualquiera de los dos grupos puede pedir al suplente que asuma.
 
 ---
 
@@ -46,7 +46,7 @@ El suplente asume las mismas responsabilidades y permisos de aprobación. Los se
 | Gateway | KrakenD Community Edition 2.10 | `gateway/krakend.json` (plantilla con variables de entorno) |
 | Emisor de tokens | Keycloak 26 (realm `pase-seguro`); en producción, el proveedor OAuth configurado en `OAUTH_TOKEN_HOST` | `gateway/deploy/compose.local.yml`, `gateway/deploy/realm.local.json` |
 | Documentación | Scalar, servida por el mismo gateway en `/docs` | `gateway/docs/` |
-| Despliegue | Hoy: Docker Compose en local. Planeado (aún no implementado): el mismo compose en una VM de Azure (B2ats v2) | `gateway/deploy/compose.yml`, `gateway/deploy/deploy.sh` |
+| Despliegue | Docker Compose en una VM de Azure, con imágenes publicadas en Azure Container Registry | `gateway/deploy/compose.yml`, `gateway/deploy/deploy.sh`, `.github/workflows/deploy.yml` |
 
 KrakenD CE no emite tokens. La ruta `POST /token` del gateway reenvía la petición al endpoint de tokens del proveedor OAuth, así que los servicios usan una sola URL base (`GATEWAY_URL`) para pedir el token y para llamar a los vecinos.
 
@@ -85,7 +85,7 @@ KrakenD CE no emite tokens. La ruta `POST /token` del gateway reenvía la petici
 | `accesos:leer-intentos` | Listar los intentos de ingreso |
 | `accesos:escribir` | Registrar intentos de ingreso |
 
-En el despliegue planeado, los secretos de los clientes irán en `~/pase-seguro.env` de la VM (permisos 600) y en GitHub Secrets. En local, `prepare-local.py` los genera en `gateway/deploy/.env.local`. Ninguno se sube al repositorio.
+En Azure, los secretos de los clientes están en `~/pase-seguro.env` de la VM (permisos 600) y en el entorno `production` de GitHub. En local, `prepare-local.py` los genera en `gateway/deploy/.env.local`. Ninguno se sube al repositorio.
 
 ---
 
@@ -135,7 +135,7 @@ El CI corre esta misma verificación en cada PR que toca `gateway/`.
 3. Si exige un alcance nuevo, agregarlo al cliente correspondiente en el proveedor OAuth y en `realm.local.json`.
 4. Regenerar `gateway/docs/openapi.json` con `gateway/docs/build-openapi.py`.
 
-**Desplegar (pendiente: aún no hay VM ni secretos configurados):** al fusionar a `main`, `deploy.yml` entrará por SSH a la VM, hace checkout del commit y ejecuta `gateway/deploy/deploy.sh`. Ese script valida el compose y `krakend.json`, reconstruye las imágenes y levanta el clúster. Después se correrá la prueba de humo contra el gateway. Mientras tanto, el clúster se levanta en local con los comandos del [`README.md`](README.md#5-ejecutar-el-clúster-completo-en-local).
+**Desplegar:** al fusionar a `main`, `deploy.yml` publica las imágenes en Azure Container Registry, entra por SSH a la VM, hace checkout del commit y ejecuta `gateway/deploy/deploy.sh`. Ese script valida el compose y `krakend.json`, descarga las imágenes del commit y levanta el clúster. Después se corre la prueba de humo contra `/__health` del gateway y, si falla, se vuelve a la versión anterior. El paso a paso está en [`ARQUITECTURA.md`](ARQUITECTURA.md#2-diagrama-de-despliegue).
 
 **Credencial comprometida:** se rota el secreto del cliente en el proveedor OAuth y en `~/pase-seguro.env`, se redespliega y se avisa al grupo afectado.
 
@@ -147,5 +147,5 @@ El CI corre esta misma verificación en cada PR que toca `gateway/`.
 | --- | --- | --- | --- |
 | `<fecha>` | KrakenD CE como gateway | `<configuración declarativa versionada, validación JWT incluida, imagen oficial ligera>` | `<personas / PR #n>` |
 | `<fecha>` | Keycloak como emisor de tokens y `POST /token` reenviado por el gateway | KrakenD CE no emite tokens; así los servicios usan una sola URL base | `<personas / PR #n>` |
-| `<fecha>` | Una sola VM de Azure con Docker Compose (planeado) | `<costo dentro del crédito de estudiante, URL estable, un solo puerto público>` | `<personas / PR #n>` |
+| `<fecha>` | Una sola VM de Azure con Docker Compose e imágenes en Azure Container Registry | `<costo dentro del crédito de estudiante, URL estable, un solo puerto público>` | `<personas / PR #n>` |
 | `<fecha>` | Cliente `demo` con acceso a todas las rutas | Para ejecutar el guion de la demostración y probar desde Scalar | `<personas / PR #n>` |

@@ -4,7 +4,7 @@ Microservicio del grupo **Acceso y reventa** de la plataforma de boletería anti
 
 - Diagrama de la arquitectura: `<enlace>`
 - `GATEWAY.md` / [`GATEWAY-AZURE.md`](../GATEWAY-AZURE.md): líder del gateway y despliegue
-- URL del gateway: `<url>` · Documentación de las APIs: `<url>/docs`
+- URL del gateway (Azure): `http://<VM_HOST>:8080` · Documentación de las APIs: `http://<VM_HOST>:8080/docs`
 - Tablero Scrumban: `<enlace>`
 
 ---
@@ -219,10 +219,10 @@ El gateway, Eventos y boletas y QuickChart se simulan con dobles de prueba (`tes
 ### Pipeline (GitHub Actions, solo por pull request)
 
 - **Al abrir o actualizar un PR hacia `main` o `dev`** (`ci.yml`): se detectan los servicios que cambiaron. Para este servicio corren `pnpm lint`, la verificación de tipos, `pnpm test` y `pnpm lint:openapi`, y se construye la imagen. Si algo falla, el PR no se puede fusionar.
-- **Al fusionar un PR a `main`** (`deploy.yml`): se despliega en la VM de Azure por SSH con `gateway/deploy/deploy.sh` y se ejecuta la prueba de humo contra el gateway.
+- **Al fusionar un PR a `main`** (`deploy.yml`): construye las imágenes y las publica en Azure Container Registry con la etiqueta del commit, entra por SSH a la VM de Azure y ejecuta `gateway/deploy/deploy.sh`, que descarga esas imágenes y levanta el clúster con Docker Compose. Luego corre la prueba de humo contra `/__health` del gateway; si falla, vuelve a la versión anterior.
 - Ningún workflow usa el evento `push`.
 
-**Por qué una VM de Azure:** `<una o dos líneas: p. ej., un solo host corre todo el clúster con Docker Compose (servicios, Mongo, KrakenD y Keycloak), con URL estable y bajo costo para el crédito de estudiante>`.
+**Por qué una VM de Azure:** un solo host corre todo el clúster con Docker Compose (servicios, MongoDB, PostgreSQL, KrakenD y Keycloak), con una dirección estable para el gateway, un único puerto público y un costo que cabe en el crédito de estudiante. Las imágenes se guardan en Azure Container Registry para no construirlas en la VM.
 
 ---
 

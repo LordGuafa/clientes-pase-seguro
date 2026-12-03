@@ -9,7 +9,7 @@ Servicios del grupo **Eventos y boletas** de la plataforma de boletería anti-re
 
 - Diagrama de la arquitectura: `<enlace>`
 - `GATEWAY.md` / [`GATEWAY-AZURE.md`](../GATEWAY-AZURE.md): líder del gateway y despliegue
-- URL del gateway: hoy solo en local (`http://127.0.0.1:8080`, documentación en `/docs`); despliegue en Azure pendiente
+- URL del gateway (Azure): `http://<VM_HOST>:8080` · Documentación de las APIs: `http://<VM_HOST>:8080/docs`
 - Tablero Scrumban: `<enlace>`
 
 ---
@@ -253,10 +253,10 @@ Las pruebas usan SQLite temporal y simulan el gateway y Ticketmaster, así que n
 ### Pipeline (GitHub Actions, solo por pull request)
 
 - **Al abrir o actualizar un PR hacia `main` o `dev`** (`ci.yml`): se detectan los servicios que cambiaron. Para el CRUD corre `pytest`; para el MID corre `pytest tests`, y se construye la imagen de cada uno. Si algo falla, el PR no se puede fusionar.
-- **Al fusionar un PR a `main`** (`deploy.yml`, **pendiente**): el workflow ya está escrito para desplegar en una VM de Azure por SSH con `gateway/deploy/deploy.sh` y ejecutar la prueba de humo, pero la VM y sus secretos aún no están configurados. Mientras tanto, el clúster se levanta en local con Docker Compose.
+- **Al fusionar un PR a `main`** (`deploy.yml`): construye las imágenes y las publica en Azure Container Registry con la etiqueta del commit, entra por SSH a la VM de Azure y ejecuta `gateway/deploy/deploy.sh`, que descarga esas imágenes y levanta el clúster con Docker Compose. Luego corre la prueba de humo contra `/__health` del gateway; si falla, vuelve a la versión anterior.
 - Ningún workflow usa el evento `push`.
 
-**Por qué una VM de Azure:** `<una o dos líneas: p. ej., un solo host corre todo el clúster con Docker Compose, con URL estable y bajo costo para el crédito de estudiante>`.
+**Por qué una VM de Azure:** un solo host corre todo el clúster con Docker Compose (servicios, PostgreSQL, MongoDB, KrakenD y Keycloak), con una dirección estable para el gateway, un único puerto público y un costo que cabe en el crédito de estudiante. Las imágenes se guardan en Azure Container Registry para no construirlas en la VM.
 
 ---
 

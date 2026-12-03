@@ -12,8 +12,7 @@ Este repositorio reúne los servicios de los dos grupos, los contratos OpenAPI, 
 | [`Acceso y reventa/README.md`](Acceso%20y%20reventa/README.md) | README del grupo Acceso y reventa |
 | [`Eventos y boletas/README.md`](Eventos%20y%20boletas/README.md) | README del grupo Eventos y boletas (CRUD y MID Compras) |
 
-- URL del gateway: hoy solo en local (`http://127.0.0.1:8080`); el despliegue en Azure está planeado y aún no implementado
-- Documentación interactiva de todas las APIs (Scalar): `<url>/docs`
+- URL del gateway (Azure): `http://<VM_HOST>:8080` · Documentación de todas las APIs (Scalar): `http://<VM_HOST>:8080/docs`
 - Tablero Scrumban del clúster: `<enlace>`
 - Video de respaldo de la demostración: `<enlace>`
 
@@ -101,7 +100,7 @@ Esto levanta PostgreSQL, MongoDB, los tres servicios, Keycloak con los clientes 
 ## 6. Pipeline
 
 - **Al abrir o actualizar un pull request** hacia `main` o `dev` (`.github/workflows/ci.yml`): se detectan los servicios que cambiaron y corren sus pruebas, linters y construcción de imagen. Si cambió el gateway, se valida `krakend.json` con `krakend check`.
-- **Al fusionar a `main`** (`.github/workflows/deploy.yml`, **pendiente**): el workflow ya está escrito para desplegar en una VM de Azure por SSH y correr la prueba de humo contra el gateway, pero la VM y sus secretos aún no están configurados.
+- **Al fusionar a `main`** (`.github/workflows/deploy.yml`): construye las imágenes y las publica en Azure Container Registry, despliega en la VM de Azure por SSH con `gateway/deploy/deploy.sh` y corre la prueba de humo contra el gateway. Si algo falla, vuelve a la versión anterior. El detalle está en [`ARQUITECTURA.md`](ARQUITECTURA.md#2-diagrama-de-despliegue).
 - Ningún workflow usa el evento `push`. La rama `main` está protegida y todo cambio entra por pull request aprobado.
 
 ---
