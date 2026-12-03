@@ -113,34 +113,83 @@ jobs:
             --source-address-prefixes "$RUNNER_IP/32"
 
       # --- SSH ---
+
       - name: Preparar SSH
         env:
           SSH_KEY: ${{ secrets.VM_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
         run: |
+          set -euo pipefail
+
+          if [ -z "$VM_HOST" ]; then
+            echo "::error::VM_HOST está vacío"
+            exit 1
+          fi
+
+          if [ -z "$VM_USER" ]; then
+            echo "::error::VM_USER está vacío"
+            exit 1
+          fi
+
+          if [ -z "$SSH_KEY" ]; then
+            echo "::error::VM_SSH_KEY no está disponible"
+            exit 1
+          fi
+
+          if [ -z "$KNOWN_HOSTS" ]; then
+            echo "::error::VM_KNOWN_HOSTS no está disponible"
+            exit 1
+          fi
+
           umask 077
           printf '%s\n' "$SSH_KEY" > "$RUNNER_TEMP/id_deploy"
           printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
-          echo "SSH_CMD=ssh -i $RUNNER_TEMP/id_deploy -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes -o ConnectTimeout=15 $VM_USER@$VM_HOST" >> "$GITHUB_ENV"
+          chmod 600 "$RUNNER_TEMP/id_deploy" "$RUNNER_TEMP/known_hosts"
+
+          echo "Configuración SSH preparada correctamente."
 
       - name: Esperar a que la VM acepte SSH
         run: |
+          set -euo pipefail
+
           for i in $(seq 1 8); do
-            $SSH_CMD true && exit 0
-            echo "SSH aún no disponible (intento $i)"; sleep 10
+            if ssh \
+              -i "$RUNNER_TEMP/id_deploy" \
+              -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+              -o StrictHostKeyChecking=yes \
+              -o ConnectTimeout=15 \
+              "$VM_USER@$VM_HOST" true; then
+              echo "Conexión SSH establecida."
+              exit 0
+            fi
+
+            echo "SSH aún no disponible (intento $i)"
+            sleep 10
           done
+
+          echo "::error::No fue posible conectar con la VM por SSH."
           exit 1
 
       - name: Desplegar en la VM
         id: desplegar
         run: |
-          $SSH_CMD "bash -s -- '$SHA'" <<'REMOTE'
           set -euo pipefail
+
+          ssh \
+            -i "$RUNNER_TEMP/id_deploy" \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=15 \
+            "$VM_USER@$VM_HOST" "bash -s -- '$SHA'" <<'REMOTE'
+          set -euo pipefail
+
           SHA="$1"
           cd "$HOME/pase-seguro"
+
           git rev-parse HEAD > "$HOME/.pase-seguro.prev"
           git fetch --prune origin
           git checkout --detach "$SHA"
+
           bash gateway/deploy/deploy.sh
           REMOTE
 
@@ -153,11 +202,20 @@ jobs:
       - name: Volver a la versión anterior si algo falló
         if: failure() && (steps.desplegar.conclusion == 'failure' || steps.humo.conclusion == 'failure')
         run: |
-          $SSH_CMD 'bash -s' <<'REMOTE'
           set -euo pipefail
+
+          ssh \
+            -i "$RUNNER_TEMP/id_deploy" \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=15 \
+            "$VM_USER@$VM_HOST" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+
           cd "$HOME/pase-seguro"
           PREV=$(cat "$HOME/.pase-seguro.prev")
           git checkout --detach "$PREV"
+
           bash gateway/deploy/deploy.sh
           REMOTE
 
