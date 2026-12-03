@@ -32,5 +32,6 @@ else
   compose up -d --remove-orphans
 fi
 
+compose up -d --no-build --no-deps --force-recreate krakend
 compose ps
 docker image prune -f >/dev/null
