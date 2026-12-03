@@ -3,6 +3,8 @@ import { DomainError } from "../../../../domain/errors.ts";
 const STATUS: Record<string, number> = {
   qr_invalido: 400,
   boleta_inexistente: 404,
+  evento_inexistente: 404,
+  no_es_propietario: 403,
   boleta_no_vendida: 409,
   boleta_otro_evento: 409,
   evento_no_disponible: 409,
@@ -13,6 +15,8 @@ const STATUS: Record<string, number> = {
   proveedor_qr_no_disponible: 503,
   motivo_requerido: 400,
   acceso_duplicado: 409,
+  reventa_bloqueada: 409,
+  precio_excede_tope: 422,
 };
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof DomainError) {

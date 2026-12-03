@@ -15,4 +15,5 @@ export interface EventoRef {
 export interface BoletasGateway {
   obtenerBoleta(codigo: string): Promise<BoletaRef | null>;
   obtenerEvento(id: string): Promise<EventoRef | null>;
+  actualizarPropietario(codigo: string, propietarioId: string, precio: number): Promise<void>;
 }

@@ -23,6 +23,7 @@ async function main() {
     qrApiMaxRetries: env.QR_API_MAX_RETRIES,
     qrCacheTtlMs: env.QR_CACHE_TTL_MS,
     qrCacheMaxItems: env.QR_CACHE_MAX_ITEMS,
+    topeReventaPct: env.TOPE_REVENTA_PCT,
   });
   const server = app.listen(env.PORT, () => {
     console.log(`Servicio escuchando en el puerto ${env.PORT}`);

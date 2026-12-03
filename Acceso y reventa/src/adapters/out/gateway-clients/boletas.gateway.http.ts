@@ -78,4 +78,11 @@ export class BoletasGatewayHttp implements BoletasGateway {
     if (res.status === 404) return null;
     return mapEvento(res.body);
   }
+
+  async actualizarPropietario(codigo: string, propietarioId: string, precio: number): Promise<void> {
+    await this.http.patchJson(`/boletas/${encodeURIComponent(codigo)}/propietario`, servicio, {
+      propietario_id: propietarioId,
+      precio_pagado: precio.toFixed(2),
+    });
+  }
 }

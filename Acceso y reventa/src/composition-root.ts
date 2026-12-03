@@ -8,6 +8,7 @@ import { ObtenerEstadoAcceso } from "./application/use-cases/obtener-estado-acce
 import { GenerarQrBoleta } from "./application/use-cases/generar-qr-boleta.ts";
 import { RegistrarAcceso } from "./application/use-cases/registrar-acceso.ts";
 import { ListarAccesos } from "./application/use-cases/listar-accesos.ts";
+import { TransferirReventa } from "./application/use-cases/transferir-reventa.ts";
 import { QrVerifierHmac } from "./adapters/out/crypto/qr-verifier.hmac.ts";
 import { TokenProvider } from "./adapters/out/gateway-clients/token-provider.ts";
 import { GatewayHttpClient } from "./adapters/out/gateway-clients/http-client.ts";
@@ -33,6 +34,7 @@ export function componer(
     qrApiMaxRetries?: number;
     qrCacheTtlMs?: number;
     qrCacheMaxItems?: number;
+    topeReventaPct?: number;
   },
 ) {
   const tokenProvider = new TokenProvider({
@@ -86,6 +88,7 @@ export function componer(
 
   return crearServidor({
     listarReventas: new ListarReventas(reventaRepo),
+    transferirReventa: new TransferirReventa(reventaRepo, boletasGateway, accesosGateway, cfg.topeReventaPct ?? 110, clock.ahora),
     db,
     validarIngreso,
     registrarAcceso: new RegistrarAcceso({ accesoRepo, clock, generarId: randomUUID }),

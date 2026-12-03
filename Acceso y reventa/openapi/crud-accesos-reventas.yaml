@@ -21,6 +21,25 @@ tags:
   - name: Boletas - Estado de Acceso
     description: Consulta de historial de ingreso, transferencias y bloqueo (A-HU2)
 paths:
+  /reventas/transferir:
+    post:
+      operationId: transferirReventa
+      summary: Transferir la propiedad de una boleta con control anti-reventa
+      security:
+        - clientCredentials: [boletas:leer, boletas:escribir]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NuevaTransferencia' }
+      responses:
+        '201': { description: Reventa completada., content: { application/json: { schema: { $ref: '#/components/schemas/Reventa' } } } }
+        '400': { description: Solicitud inválida., content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '403': { description: El vendedor no es propietario., content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '404': { description: Boleta o evento inexistente., content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: Boleta usada o reventa sospechosa bloqueada., content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: Precio sobre el tope., content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '503': { description: Servicio de boletas no disponible., content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /reventas:
     get:
       operationId: listarReventas
@@ -210,6 +229,8 @@ components:
           scopes:
             accesos:leer: Consultar el estado de acceso, transferencias y bloqueo de una boleta, y el registro de intentos de ingreso
             accesos:escribir: Registrar intentos de ingreso (A-HU1)
+            boletas:leer: Consultar la boleta para transferirla
+            boletas:escribir: Actualizar el propietario durante una transferencia
   schemas:
     Reventa:
       type: object
@@ -223,6 +244,15 @@ components:
         estado: { type: string, enum: [pendiente, completada, cancelada, bloqueada] }
         marcaSospechosa: { type: boolean }
         registradaEn: { type: string, format: date-time }
+    NuevaTransferencia:
+      type: object
+      additionalProperties: false
+      required: [boletaCodigo, vendedorId, compradorId, precio]
+      properties:
+        boletaCodigo: { type: string, minLength: 1 }
+        vendedorId: { type: string, minLength: 1 }
+        compradorId: { type: string, minLength: 1 }
+        precio: { type: number, minimum: 0, exclusiveMinimum: true }
     HealthStatus:
       type: object
       required: [status]

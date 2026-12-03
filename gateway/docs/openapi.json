@@ -1283,6 +1283,34 @@
         "parameters": []
       }
     },
+    "/reventas/transferir": {
+      "post": {
+        "operationId": "transferirReventa",
+        "summary": "Transferir la propiedad de una boleta con control anti-reventa",
+        "description": "Valida propietario, uso, tope y patrones sospechosos antes de actualizar la boleta. Permiso en KrakenD: `demo`, `boletas:leer` y `boletas:escribir`.",
+        "security": [
+          { "ClientCredentials": ["boletas:leer", "boletas:escribir"] },
+          { "Bearer": [] }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CrudAcceso_NuevaTransferencia" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Reventa completada.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CrudAcceso_Reventa" } } } },
+          "400": { "description": "Solicitud inválida.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CrudAcceso_Error" } } } },
+          "403": { "description": "El vendedor no es propietario.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CrudAcceso_Error" } } } },
+          "404": { "description": "Boleta o evento inexistente.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CrudAcceso_Error" } } } },
+          "409": { "description": "Boleta usada o reventa sospechosa bloqueada.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CrudAcceso_Error" } } } },
+          "422": { "description": "Precio sobre el tope.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CrudAcceso_Error" } } } },
+          "503": { "description": "Servicio de boletas no disponible.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CrudAcceso_Error" } } } }
+        }
+      }
+    },
     "/reventas": {
       "get": {
         "operationId": "listarReventas",
@@ -2151,6 +2179,17 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "CrudAcceso_NuevaTransferencia": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["boletaCodigo", "vendedorId", "compradorId", "precio"],
+        "properties": {
+          "boletaCodigo": { "type": "string", "minLength": 1 },
+          "vendedorId": { "type": "string", "minLength": 1 },
+          "compradorId": { "type": "string", "minLength": 1 },
+          "precio": { "type": "number", "minimum": 0, "exclusiveMinimum": true }
+        }
       },
       "CrudAcceso_Reventa": {
         "type": "object",

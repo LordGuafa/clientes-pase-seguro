@@ -8,6 +8,7 @@ export class FakeBoletasGateway implements BoletasGateway {
   public boletas = new Map<string, BoletaRef>();
   public eventos = new Map<string, EventoRef>();
   public calls = { obtenerBoleta: 0, obtenerEvento: 0 };
+  public actualizaciones: Array<{ codigo: string; propietarioId: string; precio: number }> = [];
   public throwOnObtenerBoleta: Error | null = null;
   public throwOnObtenerEvento: Error | null = null;
 
@@ -21,5 +22,9 @@ export class FakeBoletasGateway implements BoletasGateway {
     this.calls.obtenerEvento++;
     if (this.throwOnObtenerEvento) throw this.throwOnObtenerEvento;
     return this.eventos.get(id) ?? null;
+  }
+
+  async actualizarPropietario(codigo: string, propietarioId: string, precio: number): Promise<void> {
+    this.actualizaciones.push({ codigo, propietarioId, precio });
   }
 }
