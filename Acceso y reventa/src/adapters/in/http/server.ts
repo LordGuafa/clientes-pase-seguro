@@ -4,6 +4,7 @@ import type { ValidarIngreso } from "../../../application/use-cases/validar-ingr
 import type { ObtenerEstadoAcceso } from "../../../application/use-cases/obtener-estado-acceso.ts";
 import type { GenerarQrBoleta } from "../../../application/use-cases/generar-qr-boleta.ts";
 import type { ListarReventas } from "../../../application/use-cases/listar-reventas.ts";
+import type { TransferirReventa } from "../../../application/use-cases/transferir-reventa.ts";
 import type { RegistrarAcceso } from "../../../application/use-cases/registrar-acceso.ts";
 import type { ListarAccesos } from "../../../application/use-cases/listar-accesos.ts";
 import { healthRoutes } from "./routes/health.routes.ts";
@@ -18,6 +19,7 @@ export function crearServidor(deps: {
   db: Db;
   validarIngreso: ValidarIngreso;
   listarReventas: ListarReventas;
+  transferirReventa?: TransferirReventa;
   registrarAcceso?: RegistrarAcceso;
   listarAccesos?: ListarAccesos;
   obtenerEstadoAcceso?: ObtenerEstadoAcceso;
@@ -31,7 +33,7 @@ export function crearServidor(deps: {
 
   app.use(healthRoutes(deps.db));
   app.use(accesosRoutes(deps));
-  app.use(reventasRoutes(deps.listarReventas));
+  app.use(reventasRoutes(deps.listarReventas, deps.transferirReventa));
   if (deps.obtenerEstadoAcceso) {
     app.use(estadoAccesoRoutes(deps.obtenerEstadoAcceso));
   }

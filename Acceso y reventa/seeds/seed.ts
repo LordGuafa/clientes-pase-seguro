@@ -42,6 +42,14 @@ const accesos: AccesoSeed[] = [
 ];
 
 const reventas: ReventaSeed[] = [
+  // Casos de demostración de transferencia: normal, sospechosa, múltiples transferencias
+  // y vendedor con dos reventas recientes. No contienen secretos.
+  { _id: "seed-reventa-normal", boletaCodigo: "SEED-TRANSFER-001", vendedorId: "usuario-seed-owner", compradorId: "usuario-seed-buyer", precio: 55000, estado: "completada", marcaSospechosa: false, registradaEn: new Date("2026-12-03T10:00:00.000Z") },
+  { _id: "seed-reventa-multiple-1", boletaCodigo: "SEED-TRANSFER-002", vendedorId: "usuario-seed-owner-2", compradorId: "usuario-seed-buyer-2", precio: 50000, estado: "completada", marcaSospechosa: false, registradaEn: new Date("2026-12-03T09:00:00.000Z") },
+  { _id: "seed-reventa-multiple-2", boletaCodigo: "SEED-TRANSFER-002", vendedorId: "usuario-seed-buyer-2", compradorId: "usuario-seed-buyer-3", precio: 52000, estado: "completada", marcaSospechosa: false, registradaEn: new Date("2026-12-03T09:30:00.000Z") },
+  { _id: "seed-reventa-sospechosa", boletaCodigo: "SEED-TRANSFER-003", vendedorId: "usuario-seed-sospechoso", compradorId: "usuario-seed-sospechoso", precio: 60000, estado: "bloqueada", marcaSospechosa: true, registradaEn: new Date("2026-12-03T08:00:00.000Z") },
+  { _id: "seed-reventa-reciente-1", boletaCodigo: "SEED-TRANSFER-004", vendedorId: "usuario-seed-frecuente", compradorId: "usuario-seed-buyer-4", precio: 45000, estado: "completada", marcaSospechosa: false, registradaEn: new Date("2026-12-03T07:00:00.000Z") },
+  { _id: "seed-reventa-reciente-2", boletaCodigo: "SEED-TRANSFER-005", vendedorId: "usuario-seed-frecuente", compradorId: "usuario-seed-buyer-5", precio: 45000, estado: "completada", marcaSospechosa: false, registradaEn: new Date("2026-12-03T07:30:00.000Z") },
   {
     _id: "seed-reventa-001",
     boletaCodigo: "SEED-BOLETA-001",

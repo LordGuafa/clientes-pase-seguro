@@ -52,6 +52,7 @@ Contrato: [`openapi/crud-accesos-reventas.yaml`](openapi/crud-accesos-reventas.y
 | `POST /accesos` | A-HU1 | `accesos:escribir` | Registra un intento de ingreso `aceptado` o `rechazado` con puerta y motivo. La hora (`registradoEn`) la pone el servidor. Un rechazo sin motivo responde 400. Un segundo `aceptado` de la misma boleta responde `409 acceso_duplicado` (índice único parcial) | 201, 400, 409 |
 | `GET /accesos` | A-HU1 | `accesos:leer` | Lista los intentos con filtros `eventoId`, `boletaCodigo`, `resultado` y paginación `pagina` / `tamano` (por defecto 1 y 20, máximo 100) | 200 |
 | `GET /reventas` | A-HU3 | `accesos:leer` | Lista las reventas con filtros `vendedorId`, `boletaCodigo` y `marcaSospechosa` | 200 |
+| `POST /reventas/transferir` | Reventa segura | `boletas:leer`, `boletas:escribir` | Valida propietario, uso, tope y patrones sospechosos; actualiza la boleta y registra la transferencia | 201, 400, 403, 404, 409, 422, 503 |
 | `GET /boletas/{codigo}/estado-acceso` | A-HU2 | `accesos:leer` | Devuelve `{ boletaCodigo, ingreso, transferencias, bloqueada }`. Una boleta sin movimientos responde 200 con `ingreso: false, transferencias: 0, bloqueada: false`, nunca 404 | 200 |
 
 ### 2.2 API MID: Validación de ingreso y QR

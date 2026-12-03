@@ -30,4 +30,12 @@ export class ReventaRepositoryMongo implements EstadoTransferenciasRepository, C
   async contarCompletadasPorBoleta(boletaCodigo: string): Promise<number> {
     return this.col.countDocuments({ boletaCodigo, estado: "completada" });
   }
+
+  async contarCompletadasVendedorDesde(vendedorId: string, desde: Date): Promise<number> {
+    return this.col.countDocuments({ vendedorId, estado: "completada", registradaEn: { $gte: desde } });
+  }
+
+  async guardar(reventa: Reventa): Promise<void> {
+    await this.col.insertOne({ ...reventa, _id: reventa.id });
+  }
 }
