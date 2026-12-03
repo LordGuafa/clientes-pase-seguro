@@ -43,11 +43,17 @@ export class GatewayHttpClient {
     return { status: res.status, body: await this.leerJson(res, servicio) };
   }
 
+  async patchJson(path: string, servicio: string, datos: unknown) {
+    const res = await this.solicitar("PATCH", path, servicio, datos);
+    if (res.status !== 200) throw new ServicioNoDisponible(servicio);
+    return { status: res.status, body: await this.leerJson(res, servicio) };
+  }
+
   private async leerJson(res: Response, servicio: string): Promise<unknown> {
     try { return await res.json(); } catch { throw new ServicioNoDisponible(servicio); }
   }
 
-  private async solicitar(metodo: "GET" | "POST", path: string, servicio: string, datos?: unknown) {
+  private async solicitar(metodo: "GET" | "POST" | "PATCH", path: string, servicio: string, datos?: unknown) {
     // Un POST podría haberse confirmado aunque se pierda la respuesta.
     const limite = metodo === "GET" ? this.maxRetries : 0;
     let refreshedAfter401 = false;
@@ -62,10 +68,10 @@ export class GatewayHttpClient {
           headers: {
             Authorization: `Bearer ${token}`,
             Accept: "application/json",
-            ...(metodo === "POST" && { "Content-Type": "application/json" }),
+            ...((metodo === "POST" || metodo === "PATCH") && { "Content-Type": "application/json" }),
           },
           signal: AbortSignal.timeout(this.timeoutMs),
-          body: metodo === "POST" ? JSON.stringify(datos) : undefined,
+          body: metodo === "GET" ? undefined : JSON.stringify(datos),
         });
       } catch {
         if (transientRetries < limite) {

@@ -8,9 +8,9 @@ export interface ConsultaReventas {
 
 export interface ReventaRepository {
   existeSospechosaPorBoleta(boletaCodigo: string): Promise<boolean>;
-  contarCompletadasPorBoleta?(boletaCodigo: string): Promise<number>;
+  contarCompletadasPorBoleta(boletaCodigo: string): Promise<number>;
+  contarCompletadasVendedorDesde(vendedorId: string, desde: Date): Promise<number>;
+  guardar(reventa: Reventa): Promise<void>;
 }
 
-export interface EstadoTransferenciasRepository extends ReventaRepository {
-  contarCompletadasPorBoleta(boletaCodigo: string): Promise<number>;
-}
+export type EstadoTransferenciasRepository = ReventaRepository;
