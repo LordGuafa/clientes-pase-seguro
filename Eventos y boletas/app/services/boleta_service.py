@@ -45,6 +45,7 @@ class ServicioBoletas:
         datos: ActualizarPropietarioBoleta,
     ) -> Boleta:
         boleta = self.obtener(codigo, bloquear=True)
+        # Una boleta reservada o ya usada no se puede transferir.
         if boleta.estado == EstadoBoleta.RESERVADA:
             raise DomainError(
                 "boleta_reservada",

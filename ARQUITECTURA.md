@@ -5,8 +5,8 @@ Este documento tiene dos vistas:
 1. **Diagrama de arquitectura:** qué piezas tiene la aplicación, de qué grupo es cada una, con qué tecnología y cómo se comunican. No depende de dónde se ejecuta.
 2. **Diagrama de despliegue:** dónde corre cada pieza en Azure y cómo llega una versión nueva desde GitHub hasta la VM.
 
-- URL del gateway: `http://<VM_HOST>:8080`
-- Documentación interactiva de las APIs: `http://<VM_HOST>:8080/docs`
+- URL del gateway: <http://20.80.12.206:8080>
+- Documentación interactiva de las APIs: <http://20.80.12.206:8080/docs>
 
 ---
 
@@ -182,7 +182,7 @@ flowchart TB
 3. Si `MANAGE_NSG` está activo, el workflow inicia sesión en Azure y abre el puerto 22 del NSG solo para la IP del runner.
 4. Entra por SSH a la VM, hace checkout de ese commit en `~/pase-seguro` y ejecuta `gateway/deploy/deploy.sh`.
 5. `deploy.sh` toma los secretos de `~/pase-seguro.env`, valida el compose y `krakend.json` y descarga de ACR las imágenes del commit. Luego levanta el clúster con `docker compose up -d --no-build`. Si no encuentra las imágenes, las construye en la VM.
-6. Ejecuta la prueba de humo contra `http://<VM_HOST>:8080/__health`, con reintentos.
+6. Ejecuta la prueba de humo contra `http://$VM_HOST:8080/__health` (hoy <http://20.80.12.206:8080/__health>), con reintentos.
 7. Si el despliegue o la prueba de humo fallan, vuelve al commit anterior y lo redespliega.
 8. Siempre borra las llaves SSH temporales y cierra la regla del NSG.
 

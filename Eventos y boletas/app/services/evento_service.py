@@ -50,6 +50,7 @@ class ServicioEventos:
             estado=EstadoEvento.ACTIVO,
         )
         self.eventos.agregar(evento)
+        # El aforo define el inventario inicial: una boleta por cada cupo.
         self.boletas.agregar_varias(
             [Boleta(evento_id=evento.id) for _ in range(evento.aforo)]
         )
@@ -111,6 +112,7 @@ class ServicioEventos:
                 "No se puede cancelar un evento con boletas vendidas",
                 status_code=409,
             )
+        # Se conserva el registro del evento; cancelarlo solo cambia su estado.
         evento.estado = EstadoEvento.CANCELADO
         self.eventos.actualizar(evento)
         self.db.commit()

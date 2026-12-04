@@ -77,6 +77,7 @@ class RespuestaConfirmacion(BaseModel):
 
 
 async def liberar_periodicamente(detener):
+    # Devuelve al inventario las reservas pendientes que ya vencieron.
     while not detener.is_set():
         try:
             await asyncio.wait_for(detener.wait(), timeout=5)
@@ -149,6 +150,7 @@ def health():
 )
 def crear_reserva(datos: SolicitudReserva, request: Request):
     estado = request.app.state
+    # La ruta delega las reglas de reserva y luego arma la respuesta para el cliente.
     compra = reservar(datos.eventoId, datos.compradorId, datos.cantidad, estado.config, estado.acceso)
     return {
         "id": compra.id,
@@ -174,6 +176,7 @@ def crear_reserva(datos: SolicitudReserva, request: Request):
 def confirmar_reserva(id: UUID, datos: SolicitudConfirmacion, request: Request):
     compra = confirmar(id, datos.referenciaPago)
     secreto = request.app.state.config.qr_secret.get_secret_value()
+    # Tras confirmar la compra, se firma cada código y se devuelve como QR.
     return {
         "id": compra.id,
         "eventoId": compra.evento_id,
