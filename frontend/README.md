@@ -43,3 +43,18 @@ PASE_SEGURO_GATEWAY_URL=http://127.0.0.1:8080 \
 PASE_SEGURO_GATEWAY_TOKEN="<jwt-local-demo>" \
 npm run dev
 ```
+
+## Conectar al despliegue de Azure
+
+Con acceso SSH a la VM y la clave autorizada, ejecuta desde `frontend/`:
+
+```bash
+npm ci
+npm run dev:azure
+```
+
+El comando usa la VM `20.80.12.206` y su gateway en el puerto `8080`. Abre un túnel SSH, pide un token demo desde la VM y arranca Vite en `http://127.0.0.1:5194`. El frontend selecciona el gateway automáticamente y muestra `http://20.80.12.206:8080` como fuente de datos. Las solicitudes del navegador pasan por Vite, que las reenvía al gateway de la VM por el túnel SSH.
+
+El script busca la copia de la clave en `.local-ssh/vm-paseseguro_key.pem`, relativa a `frontend/`. Esa carpeta está ignorada por Git y bloqueada por Vite. En otro equipo, prepara la copia con `install -d -m 700 .local-ssh` y `install -m 600 /ruta/a/la/clave.pem .local-ssh/vm-paseseguro_key.pem`. También puedes indicar otra ubicación con `PASE_SEGURO_SSH_KEY=/ruta/a/la/clave.pem npm run dev:azure`. Al cerrar Vite se cierra el túnel. Si vence el token, vuelve a ejecutar el comando. Cada operación de escritura en este modo usa los datos del despliegue.
+
+Sin configuración de gateway, `npm run dev` abre el simulador.
