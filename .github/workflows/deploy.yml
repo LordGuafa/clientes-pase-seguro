@@ -59,6 +59,21 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
 
+      - uses: actions/setup-python@v5
+        if: matrix.name == 'docs'
+        with:
+          python-version: '3.12'
+
+      - name: Generar OpenAPI de Scalar
+        if: matrix.name == 'docs'
+        env:
+          URL_BASE_DATOS: 'sqlite://'
+          SECRETO_GATEWAY: docs-build
+        run: |
+          python -m pip install './Eventos y boletas' 'PyYAML>=6,<7'
+          python -c 'import json; from app.main import app; print(json.dumps(app.openapi()))' > "$RUNNER_TEMP/eventos-openapi.json"
+          python gateway/docs/build-openapi.py "$RUNNER_TEMP/eventos-openapi.json"
+
       - name: Configurar Docker Buildx
         uses: docker/setup-buildx-action@v3
 
