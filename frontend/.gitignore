@@ -15,3 +15,6 @@ dist-ssr/
 # Test coverage & logs
 coverage/
 *.log
+
+# Private keys for the Azure tunnel
+/.local-ssh/

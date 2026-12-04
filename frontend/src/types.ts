@@ -237,5 +237,6 @@ export interface GatewayConfigStatus {
   enabled: boolean;
   configured: boolean;
   gatewayUrl?: string;
+  viaSsh?: boolean;
   reason?: string;
 }

@@ -7,6 +7,7 @@ export const LOCAL_GATEWAY_STATUS_PATH = "/__local_gateway_status";
 export interface LocalGatewayEnv {
   PASE_SEGURO_GATEWAY_ENABLED?: string;
   PASE_SEGURO_GATEWAY_URL?: string;
+  PASE_SEGURO_GATEWAY_REMOTE_ORIGIN?: string;
   PASE_SEGURO_GATEWAY_TOKEN?: string;
 }
 
@@ -14,6 +15,7 @@ export interface LocalGatewayResolution {
   enabled: boolean;
   configured: boolean;
   gatewayOrigin?: string;
+  remoteGatewayOrigin?: string;
   token?: string;
   reason?: string;
 }
@@ -22,6 +24,7 @@ export interface PublicGatewayStatus {
   enabled: boolean;
   configured: boolean;
   gatewayUrl?: string;
+  viaSsh?: boolean;
   reason?: string;
 }
 
@@ -127,8 +130,23 @@ export function resolveLocalGatewayConfig(env: LocalGatewayEnv): LocalGatewayRes
     enabled: true,
     configured: true,
     gatewayOrigin: parsed.origin,
+    remoteGatewayOrigin: parsePublicOrigin(env.PASE_SEGURO_GATEWAY_REMOTE_ORIGIN),
     token,
   };
+}
+
+function parsePublicOrigin(raw?: string): string | undefined {
+  if (!raw?.trim()) return undefined;
+  try {
+    const url = new URL(raw.trim());
+    if (url.protocol !== "http:" && url.protocol !== "https:") return undefined;
+    if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+      return undefined;
+    }
+    return url.origin;
+  } catch {
+    return undefined;
+  }
 }
 
 export function toPublicGatewayStatus(config: LocalGatewayResolution): PublicGatewayStatus {
@@ -142,7 +160,8 @@ export function toPublicGatewayStatus(config: LocalGatewayResolution): PublicGat
   return {
     enabled: true,
     configured: true,
-    gatewayUrl: config.gatewayOrigin,
+    gatewayUrl: config.remoteGatewayOrigin ?? config.gatewayOrigin,
+    ...(config.remoteGatewayOrigin ? { viaSsh: true } : {}),
   };
 }
 
@@ -446,7 +465,7 @@ export function createLocalGatewayMiddleware(
       sendJson(res, 503, {
         codigo: "gateway_no_disponible",
         mensaje: "No fue posible conectar con el gateway local en loopback.",
-        detalle: { gatewayUrl: resolved.gatewayOrigin },
+        detalle: { gatewayUrl: resolved.remoteGatewayOrigin ?? resolved.gatewayOrigin },
       });
     } finally {
       clearTimeout(timeout);

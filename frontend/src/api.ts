@@ -145,6 +145,7 @@ export async function checkGatewayStatus(): Promise<GatewayConfigStatus> {
       enabled: Boolean(data.enabled),
       configured: Boolean(data.configured),
       gatewayUrl: typeof data.gatewayUrl === "string" ? data.gatewayUrl : undefined,
+      viaSsh: data.viaSsh === true,
       reason: typeof data.reason === "string" ? data.reason : undefined,
     };
   } catch {

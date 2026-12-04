@@ -111,7 +111,7 @@ export default function App() {
     resolveRouteFromLocation(window.location.hash, window.location.pathname),
   );
   const [hashSnapshot, setHashSnapshot] = useState<string>(() => window.location.hash);
-  const [mode, setMode] = useState<DemoMode>("simulation");
+  const [mode, setMode] = useState<DemoMode | null>(null);
   const [configOpen, setConfigOpen] = useState(false);
   const [simVersion, setSimVersion] = useState(0);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
@@ -154,16 +154,15 @@ export default function App() {
     void checkGatewayStatus().then((status) => {
       if (!active) return;
       setGatewayStatus(status);
-      if (!status.configured) {
-        setMode("simulation");
-      }
+      setMode(status.configured ? "gateway" : "simulation");
     });
     return () => {
       active = false;
     };
   }, []);
 
-  const request = useMemo(() => createApiRequest(mode), [mode]);
+  const request = useMemo(() => createApiRequest(mode ?? "simulation"), [mode]);
+  const gatewayLabel = gatewayStatus.viaSsh ? "Azure · Gateway KrakenD" : "Gateway KrakenD local";
 
   const handleNavigate = (nextRoute: RouteKey) => {
     setRoute(nextRoute);
@@ -186,7 +185,7 @@ export default function App() {
     setMode(nextMode);
     setStatusNotice(
       nextMode === "gateway"
-        ? "Conectado en vivo al gateway KrakenD local."
+        ? "Modo gateway KrakenD activo."
         : "Modo de simulación interactiva activo.",
     );
   };
@@ -275,7 +274,7 @@ export default function App() {
               aria-live="polite"
             >
               <span className="ps-mode-indicator__dot" aria-hidden="true" />
-              {mode === "simulation" ? "Simulación activa" : "Gateway KrakenD"}
+              {mode === null ? "Comprobando conexión…" : mode === "gateway" ? gatewayLabel : "Simulación activa"}
             </span>
 
             {mode === "simulation" && (
@@ -315,6 +314,7 @@ export default function App() {
                     type="button"
                     className={`ps-segmented__btn ${mode === "simulation" ? "is-selected" : ""}`}
                     aria-pressed={mode === "simulation"}
+                    disabled={mode === null}
                     onClick={() => handleModeChange("simulation")}
                   >
                     Simulación en navegador
@@ -327,12 +327,12 @@ export default function App() {
                     title={gatewayStatus.configured ? gatewayStatus.gatewayUrl : gatewayStatus.reason}
                     onClick={() => handleModeChange("gateway")}
                   >
-                    Gateway KrakenD local
+                    {gatewayLabel}
                   </button>
                 </div>
                 <p className="ps-config-note">
                   {gatewayStatus.configured
-                    ? `Conectado a ${gatewayStatus.gatewayUrl}. El JWT de servicio se inyecta únicamente en servidor.`
+                    ? `Fuente de datos: ${gatewayStatus.gatewayUrl}${gatewayStatus.viaSsh ? " mediante túnel SSH" : ""}.`
                     : gatewayStatus.reason ??
                       "Gateway local apagado. La simulación ejecuta todos los contratos OpenAPI y pases QR en local."}
                 </p>
@@ -371,13 +371,17 @@ export default function App() {
         aria-label={`Espacio de trabajo: ${currentRouteDef.label}`}
       >
         <div key={route} className="ps-route-stage">
-          <ViewErrorBoundary resetKey={`${route}:${mode}:${simVersion}:${hashSnapshot}`}>
-            <ActiveView
-              key={`${route}:${mode}:${simVersion}`}
-              request={request}
-              mode={mode}
-            />
-          </ViewErrorBoundary>
+          {mode === null ? (
+            <p role="status">Comprobando la conexión con el gateway…</p>
+          ) : (
+            <ViewErrorBoundary resetKey={`${route}:${mode}:${simVersion}:${hashSnapshot}`}>
+              <ActiveView
+                key={`${route}:${mode}:${simVersion}`}
+                request={request}
+                mode={mode}
+              />
+            </ViewErrorBoundary>
+          )}
         </div>
       </main>
 
