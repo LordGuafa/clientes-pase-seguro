@@ -1,10 +1,10 @@
 # Servicio Acceso y reventa: Clúster Pase seguro
 
-Microservicio del grupo **Acceso y reventa** de la plataforma de boletería anti-reventa con control de acceso por código QR firmado (**Clúster Pase seguro**). Valida el ingreso a los eventos, impide el doble uso de una boleta, registra cada intento de ingreso y lleva el control de las reventas.
+Microservicio del grupo **Acceso y reventa** de la plataforma de boletería anti-reventa con control de acceso por código QR firmado (**Clúster Pase seguro**). Valida el ingreso a los eventos, impide el doble uso de una boleta, registra cada intento de ingreso y controla las reventas: tope de precio y bloqueo de patrones sospechosos.
 
-- Diagrama de la arquitectura: `<enlace>`
-- `GATEWAY.md` / [`GATEWAY-AZURE.md`](../GATEWAY-AZURE.md): líder del gateway y despliegue
-- URL del gateway (Azure): `http://<VM_HOST>:8080` · Documentación de las APIs: `http://<VM_HOST>:8080/docs`
+- Diagrama de la arquitectura: [`ARQUITECTURA.md`](../ARQUITECTURA.md)
+- [`GATEWAY.md`](../GATEWAY.md) / [`GATEWAY-AZURE.md`](../GATEWAY-AZURE.md): líder del gateway, rutas y despliegue
+- URL del gateway (Azure): <http://20.80.12.206:8080> · Documentación de las APIs: <http://20.80.12.206:8080/docs>
 - Tablero Scrumban: `<enlace>`
 
 ---
@@ -50,16 +50,15 @@ Contrato: [`openapi/crud-accesos-reventas.yaml`](openapi/crud-accesos-reventas.y
 | Método y ruta | Historia | Alcance | Qué hace | Códigos |
 | --- | --- | --- | --- | --- |
 | `POST /accesos` | A-HU1 | `accesos:escribir` | Registra un intento de ingreso `aceptado` o `rechazado` con puerta y motivo. La hora (`registradoEn`) la pone el servidor. Un rechazo sin motivo responde 400. Un segundo `aceptado` de la misma boleta responde `409 acceso_duplicado` (índice único parcial) | 201, 400, 409 |
-| `GET /accesos` | A-HU1 | `accesos:leer` | Lista los intentos con filtros `eventoId`, `boletaCodigo`, `resultado` y paginación `pagina` / `tamano` (por defecto 1 y 20, máximo 100) | 200 |
-| `GET /reventas` | A-HU3 | `accesos:leer` | Lista las reventas con filtros `vendedorId`, `boletaCodigo` y `marcaSospechosa` | 200 |
-| `POST /reventas/transferir` | Reventa segura | `boletas:leer`, `boletas:escribir` | Valida propietario, uso, tope y patrones sospechosos; actualiza la boleta y registra la transferencia | 201, 400, 403, 404, 409, 422, 503 |
+| `GET /accesos` | A-HU1 | `accesos:leer-intentos` | Lista los intentos con filtros `eventoId`, `boletaCodigo`, `resultado` y paginación `pagina` / `tamano` (por defecto 1 y 20, máximo 100) | 200 |
+| `GET /reventas` | A-HU3 | `demo` | Lista las reventas con filtros `vendedorId`, `boletaCodigo` y `marcaSospechosa` | 200 |
 | `GET /boletas/{codigo}/estado-acceso` | A-HU2 | `accesos:leer` | Devuelve `{ boletaCodigo, ingreso, transferencias, bloqueada }`. Una boleta sin movimientos responde 200 con `ingreso: false, transferencias: 0, bloqueada: false`, nunca 404 | 200 |
 
-### 2.2 API MID: Validación de ingreso y QR
+### 2.2 API MID: Validación de ingreso, QR y transferencia
 
 Contrato: [`openapi/mid-acceso-reventa.yaml`](openapi/mid-acceso-reventa.yaml)
 
-El MID no lee la base directamente. Consume por `GATEWAY_URL` dos CRUD: **Eventos y boletas**, para la boleta y el evento, y **Accesos y reventas**, para el estado, el historial y el registro de intentos. Su credencial necesita `boletas:leer`, `accesos:leer` y `accesos:escribir`.
+El MID no lee la base directamente. Consume por `GATEWAY_URL` dos CRUD: **Eventos y boletas**, para la boleta y el evento, y **Accesos y reventas**, para el estado, el historial y el registro de intentos. Su credencial (cliente `acceso`) tiene `boletas:leer`, `boletas:escribir`, `accesos:leer`, `accesos:leer-intentos` y `accesos:escribir`.
 
 **`POST /accesos/validar`** con `{ "codigoQr", "puerta", "eventoId" }`
 
@@ -74,7 +73,23 @@ El MID no lee la base directamente. Consume por `GATEWAY_URL` dos CRUD: **Evento
 | No se puede consultar el historial | 503 |
 | Todo en orden: registra el acceso aceptado | 200 |
 
-**`GET /boletas/{codigo}/qr`** (consume el API de tercero, sección 6)
+**`POST /reventas/transferir`** con `{ "boletaCodigo", "vendedorId", "compradorId", "precio" }` (A-HU5, A-HU6)
+
+| Regla | Respuesta |
+| --- | --- |
+| Cuerpo con campos faltantes, vacíos o precio no positivo | 400 `solicitud_invalida` |
+| La boleta o su evento no existen en Eventos y boletas | 404 `boleta_inexistente` / `evento_inexistente` |
+| El vendedor no es el propietario de la boleta | 403 `no_es_propietario` |
+| La boleta ya se usó para ingresar (estado `usada` o ingreso aceptado en Acceso y reventa) | 409 `boleta_ya_usada` |
+| La boleta no está `vendida` | 409 `boleta_no_vendida` |
+| El precio supera el `TOPE_REVENTA_PCT` (110 %) del precio base del evento; el máximo va en `detalle.maximo` | 422 `precio_excede_tope` |
+| El vendedor ya tiene 2 reventas completadas en las últimas 24 horas, la boleta ya se transfirió 2 veces, o comprador y vendedor son el mismo. Se guarda la reventa con `marcaSospechosa: true` y estado `bloqueada` | 409 `reventa_bloqueada` |
+| Eventos y boletas no responde al consultar o actualizar | 503; la reventa no se registra |
+| Todo en orden: cambia el propietario en Eventos y boletas (`PATCH /boletas/{codigo}/propietario`) y registra la reventa `completada` | 201 |
+
+La reventa solo se guarda como `completada` después de que Eventos y boletas confirma el cambio de propietario, para que no quede un registro sin cambio real.
+
+**`GET /boletas/{codigo}/qr`** (consume el API de tercero, sección 7)
 
 Comprueba que la boleta exista, esté `vendida`, no tenga ingreso ni esté bloqueada. Firma el código (`codigo.firma`) y pide a QuickChart la imagen PNG del QR. Responde en JSON con la imagen en Base64, o en binario `image/png` con `?formato=png`.
 
@@ -212,6 +227,7 @@ El gateway, Eventos y boletas y QuickChart se simulan con dobles de prueba (`tes
 | Registro de intentos (A-HU1) | `test/unit/application/registrar-acceso.test.ts`, `test/unit/adapters/accesos.routes.test.ts` |
 | Estado de acceso (A-HU2), incluida la boleta sin historial | `test/unit/application/obtener-estado-acceso.test.ts`, `test/unit/adapters/estado-acceso.routes.test.ts` |
 | Reventas sospechosas (A-HU3) | `test/unit/adapters/reventas.routes.test.ts`, `test/integration/reventa.repository.mongo.test.ts` |
+| Transferencia: cambio de propietario, tope de precio, boleta usada o no vendida, comprador igual al vendedor (A-HU5, A-HU6) | `test/unit/application/transferir-reventa.test.ts` |
 | Generación del QR y degradación ante falla de QuickChart | `test/unit/application/generar-qr-boleta.test.ts`, `test/integration/quickchart-qr.client.test.ts` |
 | Token, renovación ante 401, reintentos ante 503 | `test/integration/gateway-client.test.ts`, `test/unit/adapters/accesos.gateway.http.test.ts` |
 | Consumo de los dos CRUD a través del gateway | `test/integration/arquitectura-comunicacion.test.ts` |
@@ -246,15 +262,17 @@ El gateway, Eventos y boletas y QuickChart se simulan con dobles de prueba (`tes
 
 ## 8. Integración con el gateway
 
-Rutas que el gateway enruta a este servicio:
+Rutas que el gateway enruta a este servicio (según `gateway/krakend.json`). El gateway acepta la petición si el token trae alguno de los alcances de la columna:
 
 | Ruta | Método | Alcance |
 | --- | --- | --- |
-| `/accesos` | GET, POST | `accesos:leer`, `accesos:escribir` |
-| `/accesos/validar` | POST | según el contrato del MID |
-| `/reventas` | GET | según el contrato del CRUD |
-| `/boletas/{codigo}/estado-acceso` | GET | `accesos:leer` |
-| `/boletas/{codigo}/qr` | GET | según el contrato del MID |
+| `/accesos` | GET | `accesos:leer-intentos`, `demo` |
+| `/accesos` | POST | `accesos:escribir`, `demo` |
+| `/accesos/validar` | POST | `demo` |
+| `/reventas` | GET | `demo` |
+| `/reventas/transferir` | POST | `boletas:leer`, `boletas:escribir`, `demo` |
+| `/boletas/{codigo}/estado-acceso` | GET | `accesos:leer`, `demo` |
+| `/boletas/{codigo}/qr` | GET | `demo` |
 
 `/boletas/{codigo}/estado-acceso` y `/boletas/{codigo}/qr` pertenecen a este servicio, pero el resto de `/boletas` es de Eventos y boletas. Por eso en el gateway estas dos reglas van **antes** que la de `/boletas`.
 
@@ -262,13 +280,13 @@ Rutas que el gateway enruta a este servicio:
 
 ## 9. Integrantes y aportes
 
-| Integrante | GitHub | Historias y tareas | Aportes principales | Commits | PRs propios | PRs revisados o fusionados |
+| Integrante | GitHub | Historias y tareas | Aportes principales | Commits en `main` | PRs propios | PRs fusionados |
 | --- | --- | --- | --- | --- | --- | --- |
-| Juan Esteban Buitrago Chavez | [@yatoDx](https://github.com/yatoDx) | A-HU1; Gestión Docker y Gateway | Registro y consulta de intentos de ingreso (`POST` y `GET /accesos`). `Dockerfile` en dos etapas, `compose.yaml` con Mongo y middleware de la cabecera `X-Gateway-Secret`. Integración de A-HU2 y del QR externo con A-HU1 en `dev` | 4 | [#9](https://github.com/LordGuafa/clientes-pase-seguro/pull/9) | — |
-| Samuel Aljure Bernal | [@LordGuafa](https://github.com/LordGuafa) | A-HU3; integración del MID; CI y gateway | Consulta de reventas sospechosas (`GET /reventas`). Integración completa del MID con ambos CRUD y separación de rutas y controladores. Pipeline de CI/CD, gateway local con KrakenD y documentación de las APIs | 22 | [#11](https://github.com/LordGuafa/clientes-pase-seguro/pull/11) (cerrado), [#13](https://github.com/LordGuafa/clientes-pase-seguro/pull/13) | Fusionó [#14](https://github.com/LordGuafa/clientes-pase-seguro/pull/14) |
-| Juan David Córdoba | [@SP310WinAdoRR](https://github.com/SP310WinAdoRR) | A-HU2; API de tercero | `GET /boletas/{codigo}/estado-acceso`. Integración de QuickChart QR con sus contratos OpenAPI y pruebas E2E. Restauración de los puertos y adaptadores de salida | 4 | — | — |
+| Juan Esteban Buitrago Chavez | [@yatoDx](https://github.com/yatoDx) | A-HU1; Gestión Docker y Gateway; documentación | Registro y consulta de intentos de ingreso (`POST` y `GET /accesos`). `Dockerfile` en dos etapas, `compose.yaml` con Mongo y middleware de la cabecera `X-Gateway-Secret`. README de los grupos, `GATEWAY.md`, `ARQUITECTURA.md` y diagramas de arquitectura y despliegue | 4 | [#9](https://github.com/LordGuafa/clientes-pase-seguro/pull/9) | [#9](https://github.com/LordGuafa/clientes-pase-seguro/pull/9) |
+| Samuel Aljure Bernal | [@LordGuafa](https://github.com/LordGuafa) | Líder del gateway; A-HU3, A-HU5, A-HU6; integración del MID; CI | Consulta de reventas sospechosas (`GET /reventas`). Transferencia de reventa con tope de precio y bloqueo de patrones sospechosos (`POST /reventas/transferir`). Integración del MID con ambos CRUD, separación de rutas y controladores. Configuración de Docker y KrakenD y pipeline de CI | 19 | [#13](https://github.com/LordGuafa/clientes-pase-seguro/pull/13), [#19](https://github.com/LordGuafa/clientes-pase-seguro/pull/19) | [#13](https://github.com/LordGuafa/clientes-pase-seguro/pull/13), [#14](https://github.com/LordGuafa/clientes-pase-seguro/pull/14), [#18](https://github.com/LordGuafa/clientes-pase-seguro/pull/18) |
+| Juan David Córdoba | [@SP310WinAdoRR](https://github.com/SP310WinAdoRR) | A-HU2; API de tercero; frontend de demostración | `GET /boletas/{codigo}/estado-acceso`. Integración de QuickChart QR con sus contratos OpenAPI y pruebas E2E. Restauración de los puertos y adaptadores de salida. Frontend de demostración conectado al gateway (rama `feat/frontend`, aún sin fusionar) | 3 | — | — |
 
-Commits contados sobre `main`. Historial completo: [pull requests del repositorio](https://github.com/LordGuafa/clientes-pase-seguro/pulls?q=is%3Apr).
+Commits contados sobre `main` al 4 de diciembre de 2026, sin contar los de fusión. Historial completo: [pull requests del repositorio](https://github.com/LordGuafa/clientes-pase-seguro/pulls?q=is%3Apr).
 
 Notas de sincronización, revisiones y retrospectivas: `<enlace o carpeta>`
 

@@ -7,12 +7,12 @@ Este repositorio reúne los servicios de los dos grupos, los contratos OpenAPI, 
 | Documento | Contenido |
 | --- | --- |
 | [`ARQUITECTURA.md`](ARQUITECTURA.md) | Diagrama de la arquitectura desplegada y flujo de una petición |
-| [`GATEWAY.md`](GATEWAY.md) | Líder del gateway y su justificación, rutas, alcances y credenciales |
+| [`GATEWAY.md`](GATEWAY.md) | Líder y suplente del gateway, rutas, alcances, credenciales e historial de decisiones |
 | [`GATEWAY-AZURE.md`](GATEWAY-AZURE.md) | Guía de despliegue en Azure y entorno local |
 | [`Acceso y reventa/README.md`](Acceso%20y%20reventa/README.md) | README del grupo Acceso y reventa |
-| [`Eventos y boletas/README.md`](Eventos%20y%20boletas/README.md) | README del grupo Eventos y boletas (CRUD y MID Compras) |
+| [`Eventos y boletas/README.Md`](Eventos%20y%20boletas/README.Md) | README del grupo Eventos y boletas (CRUD y MID Compras) |
 
-- URL del gateway (Azure): `http://<VM_HOST>:8080` · Documentación de todas las APIs (Scalar): `http://<VM_HOST>:8080/docs`
+- URL del gateway (Azure): <http://20.80.12.206:8080> · Documentación de todas las APIs (Scalar): <http://20.80.12.206:8080/docs> · Salud: <http://20.80.12.206:8080/__health>
 - Tablero Scrumban del clúster: `<enlace>`
 - Video de respaldo de la demostración: `<enlace>`
 
@@ -23,7 +23,7 @@ Este repositorio reúne los servicios de los dos grupos, los contratos OpenAPI, 
 | Grupo | Servicios | Lenguaje | Framework | Base de datos |
 | --- | --- | --- | --- | --- |
 | Eventos y boletas | CRUD Eventos y boletas, MID Compras | Python 3.12 | FastAPI | PostgreSQL 16 (relacional) |
-| Acceso y reventa | CRUD Accesos y reventas, MID Validación de ingreso y QR | TypeScript (Node.js 22) | Express 5 | MongoDB 7 (no relacional) |
+| Acceso y reventa | CRUD Accesos y reventas, MID Validación de ingreso, QR y transferencia | TypeScript (Node.js 22) | Express 5 | MongoDB 7 (no relacional) |
 
 Los dos grupos difieren en lenguaje **y** framework, así que el clúster cumple la regla de diversidad tecnológica. El clúster tiene al menos una base no relacional (MongoDB, en Acceso y reventa).
 
@@ -34,7 +34,7 @@ Los dos grupos difieren en lenguaje **y** framework, así que el clúster cumple
 ```
 clientes-pase-seguro/
 ├── Eventos y boletas/      CRUD del grupo Eventos y boletas (FastAPI + PostgreSQL)
-├── MID Compras/            MID del grupo Eventos y boletas (FastAPI)
+│   └── mid-compras/        MID Compras del mismo grupo (FastAPI)
 ├── Acceso y reventa/       CRUD y MID del grupo Acceso y reventa (Express + MongoDB)
 ├── gateway/
 │   ├── krakend.json        configuración del gateway: rutas, validación JWT y alcances
@@ -52,11 +52,11 @@ clientes-pase-seguro/
 
 | API | Grupo | Contrato |
 | --- | --- | --- |
-| CRUD Eventos y boletas | Eventos y boletas | `<Eventos y boletas/openapi.json>`: se genera desde FastAPI en `/openapi.json` y debe exportarse y versionarse aquí |
-| MID Compras | Eventos y boletas | [`MID Compras/openapi.json`](MID%20Compras/openapi.json) |
+| CRUD Eventos y boletas | Eventos y boletas | Se genera desde el código de FastAPI (`app.openapi()`) durante el despliegue y se une al contrato unificado que publica Scalar |
+| MID Compras | Eventos y boletas | [`Eventos y boletas/mid-compras/openapi.json`](Eventos%20y%20boletas/mid-compras/openapi.json) |
 | CRUD Accesos y reventas | Acceso y reventa | [`Acceso y reventa/openapi/crud-accesos-reventas.yaml`](Acceso%20y%20reventa/openapi/crud-accesos-reventas.yaml) |
-| MID Validación de ingreso y QR | Acceso y reventa | [`Acceso y reventa/openapi/mid-acceso-reventa.yaml`](Acceso%20y%20reventa/openapi/mid-acceso-reventa.yaml) |
-| Contrato unificado del clúster | Gateway | [`gateway/docs/openapi.json`](gateway/docs/openapi.json), generado con `gateway/docs/build-openapi.py`, que cruza los contratos con las rutas de KrakenD |
+| MID Validación de ingreso, QR y transferencia | Acceso y reventa | [`Acceso y reventa/openapi/mid-acceso-reventa.yaml`](Acceso%20y%20reventa/openapi/mid-acceso-reventa.yaml) |
+| Contrato unificado del clúster | Gateway | Lo genera `gateway/docs/build-openapi.py` en cada despliegue, cruzando los contratos con las rutas de KrakenD, y se sirve en <http://20.80.12.206:8080/docs/openapi.json> |
 
 **Reglas de cambio:**
 - Contrato primero: un cambio de ruta, cuerpo, respuesta o alcance se hace por pull request **antes** del código que lo implementa.
@@ -77,7 +77,7 @@ clientes-pase-seguro/
 | # | Consumidor | Proveedor | Endpoint | Alcance |
 | --- | --- | --- | --- | --- |
 | 1 | MID Compras | Acceso y reventa | `GET /boletas/{codigo}/estado-acceso` | `accesos:leer` |
-| 2 | MID Acceso y reventa | Eventos y boletas | `GET /boletas/{codigo}`, `GET /eventos/{id}`, `PATCH /boletas/{codigo}/propietario` | `boletas:leer`, `boletas:escribir` |
+| 2 | MID Acceso y reventa | Eventos y boletas | `GET /boletas/{codigo}`, `GET /eventos/{id}` (validar ingreso y transferir) y `PATCH /boletas/{codigo}/propietario` (transferir) | `boletas:leer`, `boletas:escribir` |
 
 Todas pasan por el gateway con un token Client Credentials. Ningún servicio llama a otro directamente.
 
@@ -123,7 +123,9 @@ Esto levanta PostgreSQL, MongoDB, los tres servicios, Keycloak con los clientes 
 | 12 | Consultar un código de boleta inexistente | 404 |
 | 13 | Apagar Acceso y reventa y repetir el paso 3 | 503 |
 
-Colección de pruebas: `<ruta o enlace a la colección Postman/Bruno>`
+Para recorrer el guion se usa el cliente `demo` (ver [`GATEWAY.md`](GATEWAY.md#4-credenciales-y-alcances)), desde Scalar en `/docs` o desde la colección de pruebas: `<ruta o enlace a la colección Postman/Bruno>`.
+
+Los pasos 8 a 10 dependen de `POST /reventas/transferir`, disponible desde el PR #19 (3 de diciembre).
 
 ---
 

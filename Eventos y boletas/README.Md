@@ -5,11 +5,11 @@ Servicios del grupo **Eventos y boletas** de la plataforma de boletería anti-re
 | API | Carpeta | Puerto local |
 | --- | --- | --- |
 | CRUD Eventos y boletas | [`Eventos y boletas/`](.) | 8001 |
-| MID Compras | [`MID Compras/`](../MID%20Compras) | 8002 |
+| MID Compras | [`mid-compras/`](mid-compras) | 8002 |
 
-- Diagrama de la arquitectura: `<enlace>`
-- `GATEWAY.md` / [`GATEWAY-AZURE.md`](../GATEWAY-AZURE.md): líder del gateway y despliegue
-- URL del gateway (Azure): `http://<VM_HOST>:8080` · Documentación de las APIs: `http://<VM_HOST>:8080/docs`
+- Diagrama de la arquitectura: [`ARQUITECTURA.md`](../ARQUITECTURA.md)
+- [`GATEWAY.md`](../GATEWAY.md) / [`GATEWAY-AZURE.md`](../GATEWAY-AZURE.md): líder del gateway, rutas y despliegue
+- URL del gateway (Azure): <http://20.80.12.206:8080> · Documentación de las APIs: <http://20.80.12.206:8080/docs>
 - Tablero Scrumban: `<enlace>`
 
 ---
@@ -51,7 +51,7 @@ Todas las rutas de negocio exigen la cabecera `x-gateway-secret`, que agrega el 
 
 ### 2.1 API CRUD: Eventos y boletas (PostgreSQL)
 
-Contrato: `/openapi.json` del servicio `<y copia versionada en el repositorio del clúster>`
+Contrato: se genera desde el código (`/openapi.json` del servicio). En cada despliegue el pipeline lo exporta con `app.openapi()` y lo une al contrato unificado que se publica en <http://20.80.12.206:8080/docs>.
 
 | Método y ruta | Historia | Qué hace | Códigos |
 | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ Contrato: `/openapi.json` del servicio `<y copia versionada en el repositorio de
 
 ### 2.2 API MID: Compras
 
-Contrato: [`MID Compras/openapi.json`](../MID%20Compras/openapi.json)
+Contrato: [`mid-compras/openapi.json`](mid-compras/openapi.json)
 
 Su credencial (`client_id` de Compras) tiene el alcance `accesos:leer` para consultar `GET /boletas/{codigo}/estado-acceso` en Acceso y reventa.
 
@@ -120,7 +120,7 @@ cd "clientes-pase-seguro/Eventos y boletas"
 python -m venv .venv
 source .venv/bin/activate            # PowerShell: .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[test]"   # CRUD con dependencias de prueba
-python -m pip install -r "../MID Compras/requirements.txt"   # MID (instala el CRUD como paquete + httpx)
+cd mid-compras && python -m pip install -r requirements.txt && cd ..   # MID (instala el CRUD como paquete + httpx)
 ```
 
 **Dependencias de producción**
@@ -195,7 +195,7 @@ docker compose up -d     # PostgreSQL 16 en el puerto 5433 del computador, datos
 uvicorn app.main:app --reload --port 8001
 ```
 
-**3. MID Compras** (desde `MID Compras/`, con el CRUD ya iniciado al menos una vez):
+**3. MID Compras** (desde `mid-compras/`, con el CRUD ya iniciado al menos una vez):
 
 ```bash
 cp .env.example .env     # misma URL_BASE_DATOS del CRUD y mismo QR_SECRET de Acceso y reventa
@@ -221,7 +221,7 @@ docker compose exec postgres psql -U pase_seguro -d eventos_boletas
 # \dt   ·   SELECT estado, COUNT(*) FROM boletas GROUP BY estado;   ·   \q
 ```
 
-**Imágenes Docker:** el `Dockerfile` del CRUD instala el paquete y expone el puerto 8001. El del MID se construye desde la raíz del repositorio, porque copia el paquete `app` del CRUD, y expone el 8002 con `HEALTHCHECK` sobre `/health`. **Clúster completo en local** (Acceso y reventa, gateway KrakenD y Keycloak): ver [`gateway/deploy/`](../gateway/deploy/).
+**Imágenes Docker:** el `Dockerfile` del CRUD instala el paquete y expone el puerto 8001. El del MID (`mid-compras/Dockerfile`) se construye con `Eventos y boletas/` como contexto, porque copia el paquete `app` del CRUD, y expone el 8002 con `HEALTHCHECK` sobre `/health`. **Clúster completo en local** (Acceso y reventa, gateway KrakenD y Keycloak): ver [`gateway/deploy/`](../gateway/deploy/).
 
 ---
 
@@ -231,7 +231,7 @@ docker compose exec postgres psql -U pase_seguro -d eventos_boletas
 # CRUD (desde Eventos y boletas/)
 python -m pytest -q
 
-# MID (desde MID Compras/)
+# MID (desde mid-compras/)
 python -m pytest tests -q
 ```
 
@@ -248,7 +248,7 @@ Las pruebas usan SQLite temporal y simulan el gateway y Ticketmaster, así que n
 | Rechazo sin la cabecera secreta del gateway | `test_rechaza_peticion_sin_secreto_gateway` |
 | Consultar boleta y cambiar propietario; código inexistente responde 404 (E-HU3) | `tests/test_boletas.py::test_consultar_boleta_y_actualizar_propietario`, `test_boleta_inexistente_responde_404` |
 | Filtros y paginación de boletas | `test_listar_boletas_filtra_por_evento_estado_y_propietario`, `test_listar_boletas_aplica_paginacion` |
-| Flujo de compras: reservar, límites, vencimiento, confirmación idempotente y QR | `MID Compras/tests/test_compras.py::test_flujo_compras` |
+| Flujo de compras: reservar, límites, vencimiento, confirmación idempotente y QR | `mid-compras/tests/test_compras.py::test_flujo_compras` |
 
 ### Pipeline (GitHub Actions, solo por pull request)
 
@@ -268,12 +268,12 @@ Las pruebas usan SQLite temporal y simulan el gateway y Ticketmaster, así que n
 | Documentación | <https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/> |
 | Endpoint del MID que la usa | `POST /compras/reservar` |
 | Qué hace | Consulta datos públicos de eventos, recintos y artistas en Ticketmaster |
-| Por qué la elegimos | `<completar: p. ej., enriquece la reserva con el nombre y la URL oficial del evento equivalente, del mismo dominio de boletería>`. El estado, el aforo y el precio del evento local son los que deciden si se puede reservar; Ticketmaster solo aporta información. Las operaciones de venta de Ticketmaster están en su Partner API, de acceso restringido |
+| Por qué la elegimos | Es del mismo dominio de boletería y enriquece la reserva con el nombre y la URL oficial del evento equivalente. El estado, el aforo y el precio del evento local son los que deciden si se puede reservar; Ticketmaster solo aporta información. Las operaciones de venta de Ticketmaster están en su Partner API, de acceso restringido |
 | Límites y condiciones de uso | Cuota por defecto de 5.000 llamadas diarias por llave, a 5 peticiones por segundo según la guía de inicio (la FAQ habla de 2 por segundo). Al superarla responde 429. Solo se consultan los eventos vinculados en `TICKETMASTER_EVENTOS` |
 | Costo | Gratuito con una llave de desarrollador |
 | Autenticación | Llave de API en el parámetro `apikey`, tomada de `TICKETMASTER_API_KEY` |
 | Protecciones | Espera máxima de 2 s por operación, un reintento ante error de red, timeout o 5xx, caché en memoria de 5 minutos y caché del fallo por 30 segundos para no insistir con un proveedor caído |
-| Si el tercero falla | La reserva sigue funcionando. Si hay una respuesta en caché, se devuelve marcada con `desactualizado: true`; si no, se devuelve `ticketmaster: null`. Un evento sin vínculo también devuelve `ticketmaster: null`. Nunca se expone la llave ni los mensajes internos del proveedor. `<Confirmar que está declarado en el OpenAPI del MID>` |
+| Si el tercero falla | La reserva sigue funcionando. Si hay una respuesta en caché, se devuelve marcada con `desactualizado: true`; si no, se devuelve `ticketmaster: null`. Un evento sin vínculo también devuelve `ticketmaster: null`. Nunca se expone la llave ni los mensajes internos del proveedor. Está declarado en el OpenAPI del MID (`ticketmaster` puede ser `null` y trae `desactualizado`) |
 
 ---
 
@@ -281,10 +281,15 @@ Las pruebas usan SQLite temporal y simulan el gateway y Ticketmaster, así que n
 
 | Ruta | Método | Servicio | Alcance |
 | --- | --- | --- | --- |
-| `/eventos`, `/eventos/{id}` | GET, POST, PUT, DELETE | CRUD | `boletas:leer` para lectura; `<escritura según el gateway>` |
-| `/boletas`, `/boletas/{codigo}` | GET | CRUD | `boletas:leer` |
-| `/boletas/{codigo}/propietario` | PATCH | CRUD | `boletas:escribir` |
-| `/compras/reservar`, `/compras/{id}/confirmar` | POST | MID | `<según el gateway>` |
+| `/eventos` | GET, POST | CRUD | `demo` |
+| `/eventos/{id}` | GET | CRUD | `boletas:leer`, `demo` |
+| `/eventos/{id}` | PUT, DELETE | CRUD | `demo` |
+| `/boletas` | GET | CRUD | `demo` |
+| `/boletas/{codigo}` | GET | CRUD | `boletas:leer`, `demo` |
+| `/boletas/{codigo}/propietario` | PATCH | CRUD | `boletas:escribir`, `demo` |
+| `/compras/reservar`, `/compras/{id}/confirmar` | POST | MID | `demo` |
+
+El gateway acepta la petición si el token trae alguno de los alcances de la columna (según `gateway/krakend.json`). `PATCH /boletas/{codigo}/propietario` lo usa Acceso y reventa en `POST /reventas/transferir`.
 
 `/boletas/{codigo}/estado-acceso` y `/boletas/{codigo}/qr` son de Acceso y reventa. En el gateway esas dos reglas van **antes** que la regla general de `/boletas`.
 
@@ -292,13 +297,13 @@ Las pruebas usan SQLite temporal y simulan el gateway y Ticketmaster, así que n
 
 ## 9. Integrantes y aportes
 
-| Integrante | GitHub | Historias y tareas | Aportes principales | Commits | PRs propios | PRs revisados o fusionados |
+| Integrante | GitHub | Historias y tareas | Aportes principales | Commits en `main` | PRs propios | PRs fusionados |
 | --- | --- | --- | --- | --- | --- | --- |
-| Xiomara Arias | [@xsarias](https://github.com/xsarias) | E-HU1, E-HU2, E-HU3 | CRUD de eventos y boletas: modelos, rutas, servicios, repositorios, datos semilla y pruebas | 3 | — | Fusionó [#12](https://github.com/LordGuafa/clientes-pase-seguro/pull/12) |
-| César | [@cesarspc](https://github.com/cesarSPC) | E-HU4, E-HU5, E-HU6; API de tercero | MID Compras: reserva con bloqueo, confirmación idempotente, QR firmado, consulta a Acceso y reventa por el gateway e integración con Ticketmaster Discovery | 2 | — | — |
-| Carlos | [@Cach2027](https://github.com/Cach2027) | Despliegue | Publicación de las imágenes de los servicios en Azure Container Registry y `deploy.sh` para desplegarlas desde ACR, con limpieza de `.gitignore` | 2 | [#12](https://github.com/LordGuafa/clientes-pase-seguro/pull/12), [#14](https://github.com/LordGuafa/clientes-pase-seguro/pull/14) | — |
+| Xiomara Arias | [@xsarias](https://github.com/xsarias) | E-HU1, E-HU2, E-HU3 | CRUD de eventos y boletas: modelos, rutas, servicios, repositorios, datos semilla y pruebas. Guía del pipeline con GitHub Actions y Azure | 2 | — | [#12](https://github.com/LordGuafa/clientes-pase-seguro/pull/12) |
+| César Pulido | [@cesarSPC](https://github.com/cesarSPC) | Suplente del líder del gateway; E-HU4, E-HU5, E-HU6; API de tercero | MID Compras: reserva con bloqueo, confirmación idempotente, QR firmado, consulta a Acceso y reventa por el gateway e integración con Ticketmaster Discovery. Stack local del gateway con Keycloak y documentación Scalar. Ajustes a `deploy.sh` y generación del OpenAPI del CRUD en el despliegue | 4 | [#21](https://github.com/LordGuafa/clientes-pase-seguro/pull/21) | — |
+| Carlos Celis | [@Cach2027](https://github.com/Cach2027) | Despliegue | Publicación de las imágenes en Azure Container Registry, `deploy.sh` desde ACR, validación de KrakenD en el CI, tiempo máximo del gateway y despliegue por SSH con vuelta a la versión anterior | 5 | [#12](https://github.com/LordGuafa/clientes-pase-seguro/pull/12), [#14](https://github.com/LordGuafa/clientes-pase-seguro/pull/14), [#17](https://github.com/LordGuafa/clientes-pase-seguro/pull/17), [#18](https://github.com/LordGuafa/clientes-pase-seguro/pull/18) | [#17](https://github.com/LordGuafa/clientes-pase-seguro/pull/17), [#19](https://github.com/LordGuafa/clientes-pase-seguro/pull/19), [#21](https://github.com/LordGuafa/clientes-pase-seguro/pull/21), [#23](https://github.com/LordGuafa/clientes-pase-seguro/pull/23) |
 
-Commits contados sobre `main`. Historial completo: [pull requests del repositorio](https://github.com/LordGuafa/clientes-pase-seguro/pulls?q=is%3Apr).
+Commits contados sobre `main` al 4 de diciembre de 2026, sin contar los de fusión. Historial completo: [pull requests del repositorio](https://github.com/LordGuafa/clientes-pase-seguro/pulls?q=is%3Apr).
 
 Notas de sincronización, revisiones y retrospectivas: `<enlace o carpeta>`
 
