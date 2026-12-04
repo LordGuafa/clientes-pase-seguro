@@ -81,6 +81,7 @@ def liberar_reservas_vencidas():
 def reservar(evento_id, comprador_id, cantidad, config, acceso):
     with SessionLocal.begin() as db:
         iniciar_escritura(db)
+        # Serializa reservas del mismo evento para evitar asignar el mismo inventario.
         evento = bloquear_evento(db, evento_id)
         if evento is None:
             raise DomainError("evento_inexistente", "El evento no existe", status_code=404)
@@ -99,6 +100,7 @@ def reservar(evento_id, comprador_id, cantidad, config, acceso):
         ).order_by(Boleta.codigo).with_for_update()).all()
         elegidas = []
         if len(candidatas) >= cantidad:
+            # Acceso descarta boletas bloqueadas o que ya registraron un ingreso.
             for boleta in candidatas:
                 if acceso.disponible(boleta.codigo):
                     elegidas.append(boleta)
@@ -133,6 +135,7 @@ def confirmar(compra_id, referencia):
             if compra.vence_en <= ahora_utc() or evento.estado != EstadoEvento.ACTIVO:
                 vencer(db, compra)
             else:
+                # La confirmación asigna cada boleta al comprador y registra su venta.
                 for boleta in boletas_compra(db, compra):
                     boleta.estado = EstadoBoleta.VENDIDA
                     boleta.propietario_id = compra.comprador_id
@@ -146,5 +149,6 @@ def confirmar(compra_id, referencia):
 
 
 def firmar(codigo, secreto):
+    # El QR combina el código de la boleta con una firma que permite validarlo.
     firma = hmac.digest(secreto.encode("utf-8"), codigo.encode("ascii"), "sha256")
     return f"{codigo}.{base64.b64encode(firma).decode('ascii')}"

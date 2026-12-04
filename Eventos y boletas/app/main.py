@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+# Registra los modelos para que SQLAlchemy los incluya en la creación de tablas.
 from app import models
 from app.api.error_handler import domain_error_handler
 from app.api.routes.eventos import router as rutas_eventos
@@ -15,6 +16,7 @@ from app.seed import cargar_datos_iniciales
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    # Prepara la base de datos y carga los datos iniciales al arrancar.
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         cargar_datos_iniciales(db)
