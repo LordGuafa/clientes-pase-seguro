@@ -100,6 +100,29 @@ describe("Middleware opcional de gateway local", () => {
     expect(JSON.stringify(publicStatus)).not.toContain("jwt-local-demo");
   });
 
+  it("identifica Azure como fuente pública y mantiene el túnel como transporte interno", () => {
+    const env = {
+      PASE_SEGURO_GATEWAY_ENABLED: "true",
+      PASE_SEGURO_GATEWAY_URL: "http://127.0.0.1:18081",
+      PASE_SEGURO_GATEWAY_REMOTE_ORIGIN: "http://20.80.12.206:8080",
+      PASE_SEGURO_GATEWAY_TOKEN: "jwt-demo",
+    };
+    const config = resolveLocalGatewayConfig(env);
+    expect(config.gatewayOrigin).toBe("http://127.0.0.1:18081");
+    expect(toPublicGatewayStatus(config)).toEqual({
+      enabled: true,
+      configured: true,
+      gatewayUrl: "http://20.80.12.206:8080",
+      viaSsh: true,
+    });
+
+    const invalidOrigin = resolveLocalGatewayConfig({
+      ...env,
+      PASE_SEGURO_GATEWAY_REMOTE_ORIGIN: "http://client:secret@20.80.12.206:8080",
+    });
+    expect(toPublicGatewayStatus(invalidOrigin).gatewayUrl).toBe("http://127.0.0.1:18081");
+  });
+
   it("aplica lista blanca estricta de rutas y métodos", () => {
     expect(isWhitelistedGatewayRequest("GET", "/eventos?limit=10")).toBe(true);
     expect(isWhitelistedGatewayRequest("POST", "/compras/reservar")).toBe(true);
