@@ -1,0 +1,1229 @@
+/* ==========================================================================
+   PASE SEGURO LIVE · ESTUDIO DE ORGANIZADOR (TM1 ORGANIZER STUDIO)
+   ========================================================================== */
+
+.organizer-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  min-width: 0;
+  color: var(--text);
+}
+
+.organizer-view .ov-stage-banner code {
+  padding: 0.1rem 0.42rem;
+  border-radius: 6px;
+  background: rgba(0, 194, 255, 0.16);
+  border: 1px solid rgba(0, 194, 255, 0.32);
+  color: #e0f2fe;
+  font-size: 0.82em;
+}
+
+.organizer-view .ov-live-region:empty {
+  display: none;
+}
+
+.organizer-view .ov-notice-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  border-left: 4px solid var(--success);
+  animation: ov-fade-up 160ms ease-out;
+}
+
+.organizer-view .ov-notice-alert__text {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.organizer-view .ov-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   WORKSPACE DE 2 COLUMNAS
+   ========================================================================== */
+
+.organizer-view .ov-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 1060px) {
+  .organizer-view .ov-workspace {
+    grid-template-columns: minmax(0, 0.96fr) minmax(440px, 1.08fr);
+  }
+}
+
+.organizer-view .ov-catalog-card,
+.organizer-view .ov-studio-card {
+  padding: 1.25rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* ==========================================================================
+   COLUMNA IZQUIERDA · CATÁLOGO VISUAL DE ESPECTÁCULOS
+   ========================================================================== */
+
+.organizer-view .ov-catalog-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.organizer-view .ov-catalog-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.organizer-view .ov-card-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.organizer-view .ov-card-subtitle {
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.organizer-view .ov-search-box {
+  position: relative;
+  flex: 1 1 230px;
+  max-width: 310px;
+}
+
+.organizer-view .ov-search-box__icon {
+  position: absolute;
+  left: 0.72rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.organizer-view .ov-search-box__input {
+  padding-left: 2.15rem;
+  padding-top: 0.48rem;
+  padding-bottom: 0.48rem;
+  font-size: 0.83rem;
+  background: var(--background);
+  border-color: var(--line);
+}
+
+.organizer-view .ov-search-box__input:focus {
+  background: var(--surface);
+}
+
+.organizer-view .ov-subnav-full {
+  width: 100%;
+  background: var(--background);
+}
+
+.organizer-view .ov-subnav-full .ps-subnav__btn {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 0.45rem 0.68rem;
+  font-size: 0.81rem;
+}
+
+/* Tarjetas-fila enriquecidas con miniatura fotográfica */
+.organizer-view .ov-event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  transition: opacity 150ms ease;
+}
+
+.organizer-view .ov-event-list.is-loading {
+  opacity: 0.6;
+}
+
+.organizer-view .ov-event-card {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0.72rem;
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 0.88rem;
+  align-items: stretch;
+  cursor: pointer;
+  color: inherit;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+
+.organizer-view .ov-event-card:hover:not(:disabled) {
+  border-color: #9dc2ef;
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.organizer-view .ov-event-card.is-selected {
+  background: linear-gradient(90deg, rgba(2, 108, 223, 0.06) 0%, #ffffff 48%);
+  border-color: var(--brand-blue);
+  box-shadow:
+    inset 4px 0 0 var(--brand-blue),
+    0 8px 20px rgba(2, 108, 223, 0.12);
+}
+
+.organizer-view .ov-event-card:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.organizer-view .ov-event-card__media {
+  position: relative;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  min-height: 92px;
+  background: var(--brand-navy);
+}
+
+.organizer-view .ov-event-card__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 240ms ease;
+}
+
+.organizer-view .ov-event-card:hover:not(:disabled) .ov-event-card__img {
+  transform: scale(1.05);
+}
+
+.organizer-view .ov-event-card__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7, 14, 34, 0.45) 0%, rgba(7, 14, 34, 0.18) 100%);
+}
+
+.organizer-view .ov-event-card__date-pill {
+  position: absolute;
+  top: 0.42rem;
+  left: 0.42rem;
+  background: rgba(7, 14, 34, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  padding: 0.2rem 0.42rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+  color: #ffffff;
+  backdrop-filter: blur(4px);
+}
+
+.organizer-view .ov-event-card__day {
+  font-family: var(--heading-font);
+  font-size: 0.85rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.organizer-view .ov-event-card__month {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #7dd3fc;
+}
+
+.organizer-view .ov-event-card__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.32rem;
+}
+
+.organizer-view .ov-event-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.organizer-view .ov-event-card__badges .ps-badge {
+  font-size: 0.68rem;
+  padding: 0.15rem 0.5rem;
+}
+
+.organizer-view .ov-event-card__title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.24;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.organizer-view .ov-event-card__venue {
+  font-size: 0.79rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  line-height: 1.3;
+}
+
+.organizer-view .ov-dot-sep {
+  opacity: 0.65;
+}
+
+.organizer-view .ov-id-inline {
+  font-size: 0.73rem;
+  color: var(--brand-blue-dark);
+  background: var(--surface-muted);
+  padding: 0.06rem 0.38rem;
+  border-radius: 5px;
+}
+
+.organizer-view .ov-event-card__footer {
+  margin-top: 0.15rem;
+  padding-top: 0.38rem;
+  border-top: 1px solid var(--line-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
+.organizer-view .ov-event-card__schedule {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.organizer-view .ov-event-card__pricing {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.organizer-view .ov-event-card__aforo {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.organizer-view .ov-event-card__price {
+  font-family: var(--heading-font);
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--brand-blue-dark);
+}
+
+/* ==========================================================================
+   COLUMNA DERECHA · ESTUDIO DE DETALLE E INVENTARIO
+   ========================================================================== */
+
+.organizer-view .ov-studio-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  animation: ov-fade-up 180ms ease-out;
+}
+
+/* Portada panorámica del evento seleccionado */
+.organizer-view .ov-detail-hero {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  min-height: 188px;
+  background: var(--brand-navy);
+  color: #ffffff;
+  border: 1px solid rgba(0, 194, 255, 0.24);
+  display: flex;
+  align-items: stretch;
+}
+
+.organizer-view .ov-detail-hero__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.54;
+}
+
+.organizer-view .ov-detail-hero__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 14, 34, 0.52) 0%,
+    rgba(7, 14, 34, 0.72) 48%,
+    rgba(7, 14, 34, 0.95) 100%
+  );
+}
+
+.organizer-view .ov-detail-hero__content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+
+.organizer-view .ov-detail-hero__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.organizer-view .ov-detail-hero__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.organizer-view .ov-detail-hero__id {
+  font-size: 0.74rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(7, 14, 34, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #dbeafe;
+  backdrop-filter: blur(6px);
+}
+
+.organizer-view .ov-detail-hero__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+}
+
+.organizer-view .ov-detail-hero__info {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.organizer-view .ov-detail-hero__title {
+  color: #ffffff;
+  font-size: clamp(1.22rem, 2vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.16;
+}
+
+.organizer-view .ov-detail-hero__meta {
+  margin-top: 0.32rem;
+  font-size: 0.84rem;
+  color: #dbeafe;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.organizer-view .ov-detail-hero__price-box {
+  background: rgba(7, 14, 34, 0.76);
+  border: 1px solid rgba(0, 194, 255, 0.35);
+  border-radius: var(--radius-sm);
+  padding: 0.42rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  backdrop-filter: blur(8px);
+}
+
+.organizer-view .ov-detail-hero__price-label {
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #93c5fd;
+}
+
+.organizer-view .ov-detail-hero__price-value {
+  font-family: var(--heading-font);
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Acciones rápidas conectadas al ecosistema */
+.organizer-view .ov-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.organizer-view .ov-quick-actions__nav,
+.organizer-view .ov-quick-actions__manage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.48rem;
+}
+
+/* Confirmación inline de cancelación y alerta amigable 409 */
+.organizer-view .ov-cancel-panel {
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid #fecdd3;
+  border-left: 4px solid var(--danger);
+  background: #fff8f9;
+  display: flex;
+  flex-direction: column;
+  gap: 0.68rem;
+  animation: ov-fade-up 150ms ease-out;
+}
+
+.organizer-view .ov-cancel-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.organizer-view .ov-cancel-panel__title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.organizer-view .ov-cancel-panel__copy {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.46;
+}
+
+.organizer-view .ov-cancel-panel__copy code {
+  background: rgba(225, 29, 72, 0.08);
+  color: var(--danger);
+  padding: 0.08rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+.organizer-view .ov-cancel-conflict {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.organizer-view .ov-cancel-conflict p {
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.organizer-view .ov-cancel-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Barra de ocupación multicolor y tarjetas de pulso */
+.organizer-view .ov-occupancy-box {
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.organizer-view .ov-occupancy-box__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.organizer-view .ov-section-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.organizer-view .ov-occupancy-box__sub {
+  margin-top: 0.16rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.organizer-view .ov-occupancy-box__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.organizer-view .ov-multicolor-bar {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: #dce6f5;
+  overflow: hidden;
+  display: flex;
+  box-shadow: inset 0 1px 2px rgba(11, 19, 43, 0.08);
+}
+
+.organizer-view .ov-multicolor-bar__seg {
+  height: 100%;
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.organizer-view .ov-multicolor-bar__seg--used {
+  background: var(--brand-cyan);
+}
+
+.organizer-view .ov-multicolor-bar__seg--sold {
+  background: var(--brand-blue);
+}
+
+.organizer-view .ov-multicolor-bar__seg--reserved {
+  background: var(--brand-spark);
+}
+
+.organizer-view .ov-breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+@media (max-width: 620px) {
+  .organizer-view .ov-breakdown-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.organizer-view .ov-breakdown-item {
+  appearance: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.52rem 0.65rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.organizer-view .ov-breakdown-item:hover {
+  border-color: var(--brand-blue);
+}
+
+.organizer-view .ov-breakdown-item.is-active {
+  border-color: var(--brand-blue);
+  background: var(--accent-soft);
+  box-shadow: 0 2px 8px rgba(2, 108, 223, 0.12);
+}
+
+.organizer-view .ov-breakdown-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.organizer-view .ov-breakdown-dot--available {
+  background: #94a3b8;
+}
+
+.organizer-view .ov-breakdown-dot--reserved {
+  background: var(--brand-spark);
+}
+
+.organizer-view .ov-breakdown-dot--sold {
+  background: var(--brand-blue);
+}
+
+.organizer-view .ov-breakdown-dot--used {
+  background: var(--brand-cyan);
+}
+
+.organizer-view .ov-breakdown-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.organizer-view .ov-breakdown-val {
+  font-family: var(--heading-font);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Explorador de Boletas */
+.organizer-view .ov-tickets-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.organizer-view .ov-tickets-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.organizer-view .ov-tickets-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.organizer-view .ov-tickets-range {
+  font-size: 0.79rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.organizer-view .ov-subnav-tickets {
+  width: 100%;
+  background: var(--background);
+}
+
+.organizer-view .ov-subnav-tickets .ps-subnav__btn {
+  padding: 0.4rem 0.68rem;
+  font-size: 0.79rem;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.organizer-view .ov-tickets-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  transition: opacity 150ms ease;
+}
+
+.organizer-view .ov-tickets-table-wrap.is-loading {
+  opacity: 0.6;
+}
+
+.organizer-view .ov-tickets-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.organizer-view .ov-tickets-table th {
+  background: var(--background);
+  padding: 0.58rem 0.7rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.organizer-view .ov-tickets-table td {
+  padding: 0.58rem 0.7rem;
+  border-bottom: 1px solid var(--line-subtle);
+  vertical-align: middle;
+}
+
+.organizer-view .ov-tickets-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.organizer-view .ov-tickets-table tbody tr:hover {
+  background: rgba(2, 108, 223, 0.03);
+}
+
+.organizer-view .ov-col-right {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.organizer-view .ov-code-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.organizer-view .ov-code-short {
+  font-size: 0.77rem;
+  color: var(--text);
+  background: var(--surface-muted);
+  padding: 0.16rem 0.45rem;
+  border-radius: 6px;
+}
+
+.organizer-view .ov-copy-btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--brand-blue);
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 0.16rem 0.46rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.organizer-view .ov-copy-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--brand-blue);
+}
+
+.organizer-view .ov-copy-btn.is-copied {
+  background: var(--success-soft);
+  border-color: #6ee7b7;
+  color: var(--success);
+}
+
+.organizer-view .ov-owner-chip {
+  display: inline-block;
+  font-family: var(--mono-font);
+  font-size: 0.75rem;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--line);
+  padding: 0.14rem 0.45rem;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.organizer-view .ov-muted-cell {
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.organizer-view .ov-tabular-cell {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.organizer-view .ov-expiry-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--warning);
+  background: var(--warning-soft);
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+}
+
+/* ==========================================================================
+   MODO CREAR / EDITAR EVENTO · FORMULARIO ASISTIDO TM1
+   ========================================================================== */
+
+.organizer-view .ov-form-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.organizer-view .ov-studio-heading {
+  margin-top: 0.35rem;
+  font-size: 1.28rem;
+  font-weight: 800;
+}
+
+.organizer-view .ov-preview-banner {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  min-height: 118px;
+  background: var(--brand-navy);
+  color: #ffffff;
+  border: 1px solid rgba(0, 194, 255, 0.28);
+  display: flex;
+  align-items: flex-end;
+}
+
+.organizer-view .ov-preview-banner__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.46;
+}
+
+.organizer-view .ov-preview-banner__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(95deg, rgba(7, 14, 34, 0.92) 0%, rgba(7, 14, 34, 0.58) 100%);
+}
+
+.organizer-view .ov-preview-banner__content {
+  position: relative;
+  z-index: 1;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  width: 100%;
+}
+
+.organizer-view .ov-preview-banner__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.organizer-view .ov-preview-banner__title {
+  font-family: var(--heading-font);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.organizer-view .ov-preview-banner__meta {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+
+.organizer-view .ov-error-list-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.organizer-view .ov-error-list-box__title {
+  font-size: 0.85rem;
+}
+
+.organizer-view .ov-error-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.83rem;
+}
+
+.organizer-view .ov-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.organizer-view .ov-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.organizer-view .ov-field label {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.organizer-view .ov-field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.organizer-view .ov-link-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--brand-blue);
+  font-size: 0.77rem;
+  font-weight: 700;
+  padding: 0.1rem 0.25rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.organizer-view .ov-link-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+.organizer-view .ov-field-hint {
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.38;
+}
+
+.organizer-view .ov-immutable-strip {
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.83rem;
+}
+
+.organizer-view .ov-immutable-strip__label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 0.15rem;
+}
+
+.organizer-view .ov-id-chip {
+  font-size: 0.8rem;
+  color: var(--brand-blue-dark);
+  background: var(--accent-soft);
+  padding: 0.14rem 0.48rem;
+  border-radius: 6px;
+}
+
+.organizer-view .ov-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+@media (max-width: 620px) {
+  .organizer-view .ov-field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.organizer-view .ov-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.36rem;
+  margin-top: 0.1rem;
+}
+
+.organizer-view .ov-preset-chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--background);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0.24rem 0.62rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.organizer-view .ov-preset-chip:hover:not(:disabled) {
+  border-color: var(--brand-blue);
+  color: var(--brand-blue);
+  background: var(--surface);
+}
+
+.organizer-view .ov-preset-chip.is-selected {
+  background: var(--accent-soft);
+  border-color: var(--brand-blue);
+  color: var(--brand-blue-dark);
+}
+
+.organizer-view .ov-preset-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.organizer-view .ov-form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--line);
+}
+
+/* ==========================================================================
+   PAGINACIÓN, ESTADOS VACÍOS Y SKELETONS
+   ========================================================================== */
+
+.organizer-view .ov-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line-subtle);
+}
+
+.organizer-view .ov-pagination__info {
+  font-size: 0.79rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.organizer-view .ov-pagination__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.organizer-view .ov-inline-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.organizer-view .ov-empty-state {
+  padding: 1.75rem 1.15rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  color: var(--muted);
+}
+
+.organizer-view .ov-empty-state--tall {
+  min-height: 300px;
+}
+
+.organizer-view .ov-empty-state__title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.organizer-view .ov-empty-state__copy {
+  font-size: 0.85rem;
+  line-height: 1.48;
+  max-width: 44ch;
+}
+
+.organizer-view .ov-empty-state__actions {
+  margin-top: 0.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.organizer-view .ov-skeleton-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 0.35rem;
+}
+
+.organizer-view .ov-skeleton-row,
+.organizer-view .ov-skeleton-hero {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, #e4ecf8 25%, #f1f5fc 50%, #e4ecf8 75%);
+  background-size: 200% 100%;
+  animation: ov-shimmer 1.3s infinite linear;
+}
+
+.organizer-view .ov-skeleton-row {
+  height: 68px;
+}
+
+.organizer-view .ov-skeleton-hero {
+  height: 150px;
+}
+
+@keyframes ov-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ov-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .organizer-view .ov-catalog-card,
+  .organizer-view .ov-studio-card {
+    padding: 0.95rem;
+  }
+
+  .organizer-view .ov-event-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .organizer-view .ov-event-card__media {
+    min-height: 124px;
+  }
+
+  .organizer-view .ov-search-box {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .organizer-view *,
+  .organizer-view *::before,
+  .organizer-view *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,1708 @@
+/* ==========================================================================
+   PASE SEGURO LIVE — BUYER STOREFRONT & DIGITAL WALLET (TICKETMASTER / FEVER)
+   Scoped strictly to .buyer-* + official shared .ps-* primitives
+   ========================================================================== */
+
+.buyer-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.buyer-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 1. Hero Spotlight Pill inside .ps-stage-actions */
+.buyer-hero-spotlight {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: rgba(7, 14, 34, 0.72);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.buyer-hero-spotlight:hover {
+  background: rgba(14, 27, 61, 0.88);
+  border-color: var(--brand-spark);
+  transform: translateY(-1px);
+}
+
+.buyer-hero-spotlight__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--brand-spark);
+  box-shadow: 0 0 10px var(--brand-spark);
+  flex-shrink: 0;
+}
+
+.buyer-hero-spotlight__body {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.buyer-hero-spotlight__kicker {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fde68a;
+}
+
+.buyer-hero-spotlight__name {
+  font-family: var(--heading-font);
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: #ffffff;
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 2. Active Buyer 1-Click Bar */
+.buyer-profile-bar {
+  padding: 1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.buyer-profile-bar__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.buyer-profile-bar__title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+}
+
+.buyer-profile-bar__eyebrow {
+  font-family: var(--heading-font);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--brand-navy);
+}
+
+.buyer-profile-bar__hint {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.buyer-profile-bar__chips {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.buyer-profile-chip {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.52rem 0.68rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--background);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.buyer-profile-chip:hover {
+  border-color: var(--brand-blue);
+  background: var(--surface);
+}
+
+.buyer-profile-chip.is-active {
+  background: var(--accent-soft);
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 1px var(--brand-blue);
+}
+
+.buyer-profile-chip__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--brand-navy);
+  color: #ffffff;
+  font-family: var(--heading-font);
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.buyer-profile-chip.is-active .buyer-profile-chip__avatar {
+  background: var(--brand-gradient);
+  box-shadow: 0 4px 10px rgba(2, 108, 223, 0.3);
+}
+
+.buyer-profile-chip--custom .buyer-profile-chip__avatar {
+  background: var(--surface-muted);
+  color: var(--brand-blue-dark);
+  border: 1px dashed var(--brand-blue);
+}
+
+.buyer-profile-chip--custom.is-active .buyer-profile-chip__avatar {
+  background: var(--brand-blue);
+  color: #ffffff;
+  border-style: solid;
+}
+
+.buyer-profile-chip__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.22;
+}
+
+.buyer-profile-chip__name {
+  font-family: var(--heading-font);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buyer-profile-chip__badge {
+  font-size: 0.7rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buyer-profile-chip.is-active .buyer-profile-chip__badge {
+  color: var(--brand-blue-dark);
+  font-weight: 600;
+}
+
+.buyer-profile-bar__custom-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line-subtle);
+}
+
+.buyer-profile-bar__custom-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.buyer-profile-bar__custom-input {
+  max-width: 320px;
+  font-family: var(--mono-font);
+  font-size: 0.84rem;
+}
+
+/* 3. Sub-navigation bar */
+.buyer-nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.buyer-nav-row__context {
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+.buyer-nav-row__context strong {
+  color: var(--text);
+}
+
+.buyer-banner-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* ==========================================================================
+   TAB 1: STOREFRONT BILLBOARD + STICKY CHECKOUT
+   ========================================================================== */
+
+.buyer-store-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(21.5rem, 0.98fr);
+  gap: 1.35rem;
+  align-items: start;
+}
+
+.buyer-billboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+  min-width: 0;
+}
+
+/* Search & Quick Filter Bar */
+.buyer-filter-bar {
+  padding: 0.95rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.buyer-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.buyer-search-box__icon {
+  position: absolute;
+  left: 0.85rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.buyer-search-box__input {
+  padding-left: 2.45rem !important;
+  background: var(--background) !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+.buyer-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.buyer-filter-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.36rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--heading-font);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.buyer-filter-chip:hover {
+  color: var(--text);
+  border-color: #b7c8e0;
+  background: var(--surface-muted);
+}
+
+.buyer-filter-chip.is-active {
+  background: var(--brand-navy);
+  border-color: var(--brand-navy);
+  color: #ffffff;
+}
+
+.buyer-filter-chip__count {
+  font-size: 0.7rem;
+  padding: 0.05rem 0.38rem;
+  border-radius: 999px;
+  background: rgba(11, 19, 43, 0.08);
+  font-variant-numeric: tabular-nums;
+}
+
+.buyer-filter-chip.is-active .buyer-filter-chip__count {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+/* 2-Column Ticketmaster Event Cards Grid */
+.buyer-event-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.05rem;
+}
+
+.buyer-event-card {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.buyer-event-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: #b7c8e0;
+}
+
+.buyer-event-card.is-selected {
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 2px var(--brand-blue), var(--shadow-md);
+}
+
+.buyer-event-card.is-inactive {
+  opacity: 0.78;
+}
+
+.buyer-event-card__media {
+  position: relative;
+  height: 168px;
+  background: var(--brand-navy);
+  overflow: hidden;
+}
+
+.buyer-event-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 320ms ease;
+}
+
+.buyer-event-card:hover .buyer-event-card__img {
+  transform: scale(1.04);
+}
+
+.buyer-event-card__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 14, 34, 0.58) 0%,
+    rgba(7, 14, 34, 0.12) 50%,
+    rgba(7, 14, 34, 0.72) 100%
+  );
+  pointer-events: none;
+}
+
+.buyer-event-card__badges {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.buyer-event-card__date-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(7, 14, 34, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  backdrop-filter: blur(6px);
+}
+
+.buyer-event-card__body {
+  padding: 1rem 1.1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 1;
+}
+
+.buyer-event-card__title {
+  font-size: 1.06rem;
+  font-weight: 800;
+  line-height: 1.24;
+  color: var(--text);
+}
+
+.buyer-event-card__venue {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.buyer-event-card__datetime {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 0.35rem;
+}
+
+.buyer-event-card__footer {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.buyer-event-card__price-wrap {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.buyer-event-card__price-label {
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.buyer-event-card__price {
+  font-family: var(--heading-font);
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sticky Checkout Sidebar */
+.buyer-checkout {
+  position: sticky;
+  top: 5.15rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.buyer-checkout__empty {
+  padding: 2rem 1.4rem;
+  text-align: center;
+}
+
+.buyer-checkout__hero {
+  position: relative;
+  min-height: 138px;
+  padding: 1rem 1.2rem;
+  background: var(--brand-navy);
+  color: #ffffff;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.buyer-checkout__hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+}
+
+.buyer-checkout__hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 14, 34, 0.45) 0%,
+    rgba(7, 14, 34, 0.92) 100%
+  );
+}
+
+.buyer-checkout__hero-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.buyer-checkout__hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.buyer-checkout__title {
+  color: #ffffff;
+  font-size: 1.16rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.buyer-checkout__venue {
+  font-size: 0.79rem;
+  color: #cbd5e1;
+}
+
+.buyer-checkout__body {
+  padding: 1.15rem 1.2rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+/* Live Availability Progress */
+.buyer-stock-box {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  border: 1px solid var(--line-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.buyer-stock-box__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.buyer-stock-box__label {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.buyer-stock-box__value {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.buyer-stock-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.buyer-stock-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand-gradient);
+  transition: width 240ms ease;
+}
+
+.buyer-stock-bar__fill.is-low {
+  background: linear-gradient(90deg, #f59e0b 0%, #e11d48 100%);
+}
+
+.buyer-stock-box__owned {
+  font-size: 0.76rem;
+  color: var(--brand-blue-dark);
+}
+
+/* 2-Step Checkout Indicator */
+.buyer-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.buyer-steps__item {
+  padding: 0.38rem 0.55rem;
+  border-radius: var(--radius-xs);
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-family: var(--heading-font);
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid transparent;
+}
+
+.buyer-steps__item.is-current {
+  background: var(--accent-soft);
+  border-color: var(--brand-blue);
+  color: var(--brand-blue-dark);
+}
+
+.buyer-steps__item.is-done {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.buyer-checkout__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.buyer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.buyer-field__label {
+  font-family: var(--heading-font);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Quantity Selector */
+.buyer-qty-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.buyer-qty-btn {
+  appearance: none;
+  padding: 0.5rem 0.35rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.06rem;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.buyer-qty-btn:hover:not(:disabled) {
+  border-color: var(--brand-blue);
+  background: var(--surface-muted);
+}
+
+.buyer-qty-btn.is-active {
+  background: var(--brand-blue);
+  border-color: var(--brand-blue);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(2, 108, 223, 0.25);
+}
+
+.buyer-qty-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.buyer-qty-btn__num {
+  font-family: var(--heading-font);
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.buyer-qty-btn__sub {
+  font-size: 0.67rem;
+  opacity: 0.84;
+}
+
+/* Payment Method Cards */
+.buyer-pay-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.48rem;
+}
+
+.buyer-pay-card {
+  appearance: none;
+  padding: 0.58rem 0.45rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.18rem;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.buyer-pay-card:hover {
+  border-color: var(--brand-blue);
+}
+
+.buyer-pay-card.is-active {
+  background: var(--accent-soft);
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 1px var(--brand-blue);
+}
+
+.buyer-pay-card__icon {
+  color: var(--brand-blue);
+  display: inline-flex;
+}
+
+.buyer-pay-card__label {
+  font-family: var(--heading-font);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.buyer-pay-card__sub {
+  font-size: 0.67rem;
+  color: var(--muted);
+  line-height: 1.15;
+}
+
+/* Subtotal Box */
+.buyer-summary-box {
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+}
+
+.buyer-summary-box__line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+.buyer-summary-box__line strong {
+  color: var(--text);
+}
+
+.buyer-summary-box__free {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.buyer-summary-box__total {
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.buyer-summary-box__total span {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.buyer-summary-box__total strong {
+  font-family: var(--heading-font);
+  font-size: 1.28rem;
+  font-weight: 800;
+  color: var(--brand-navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.buyer-btn-full {
+  width: 100%;
+}
+
+/* Countdown Card in Step 2 */
+.buyer-countdown-card {
+  padding: 0.78rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--brand-navy);
+  color: #ffffff;
+  border: 1px solid rgba(0, 194, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.buyer-countdown-card.is-urgent {
+  border-color: var(--brand-spark);
+  background: #271a07;
+}
+
+.buyer-countdown-card.is-expired {
+  border-color: var(--danger);
+  background: #2c0b14;
+}
+
+.buyer-countdown-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.buyer-countdown-card__label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7dd3fc;
+}
+
+.buyer-countdown-card.is-urgent .buyer-countdown-card__label {
+  color: #fde68a;
+}
+
+.buyer-countdown-card.is-expired .buyer-countdown-card__label {
+  color: #fda4af;
+}
+
+.buyer-countdown-card__codes {
+  font-family: var(--mono-font);
+  font-size: 0.73rem;
+  color: #cbd5e1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buyer-countdown-card__timer {
+  font-family: var(--mono-font);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--brand-cyan);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.buyer-countdown-card.is-urgent .buyer-countdown-card__timer {
+  color: var(--brand-spark);
+}
+
+.buyer-countdown-card.is-expired .buyer-countdown-card__timer {
+  color: #fb7185;
+}
+
+.buyer-tm-sync {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.buyer-mono-input {
+  font-family: var(--mono-font) !important;
+  font-size: 0.8rem !important;
+}
+
+/* Confirmation Celebration State */
+.buyer-celebration {
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, var(--success-soft) 0%, #ffffff 100%);
+  border: 1px solid #a7f3d0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.buyer-celebration__badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.buyer-celebration__ref {
+  font-family: var(--mono-font);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.buyer-celebration__heading {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--brand-navy);
+}
+
+.buyer-celebration__copy {
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.buyer-celebration__copy strong {
+  color: var(--text);
+}
+
+.buyer-celebration__codes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.buyer-celebration__ticket-pill {
+  appearance: none;
+  width: 100%;
+  padding: 0.48rem 0.7rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.79rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.buyer-celebration__ticket-pill:hover {
+  border-color: var(--brand-blue);
+  color: var(--brand-blue);
+}
+
+.buyer-celebration__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.buyer-link-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0.25rem;
+}
+
+.buyer-link-btn:hover {
+  color: var(--brand-blue);
+}
+
+/* Empty Card */
+.buyer-empty-card {
+  padding: 2.2rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.buyer-empty-card--wallet {
+  padding: 3rem 1.75rem;
+}
+
+.buyer-empty-card__title {
+  font-family: var(--heading-font);
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.buyer-empty-card__desc {
+  font-size: 0.88rem;
+  color: var(--muted);
+  max-width: 52ch;
+}
+
+.buyer-empty-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+}
+
+/* ==========================================================================
+   TAB 2: DIGITAL WALLET & PERFORATED LUXURY QR PASS
+   ========================================================================== */
+
+.buyer-wallet-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.buyer-transfer-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  color: var(--text);
+}
+
+.buyer-transfer-banner__copy {
+  font-size: 0.86rem;
+  max-width: 68ch;
+}
+
+.buyer-transfer-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.buyer-wallet-grid {
+  display: grid;
+  grid-template-columns: minmax(18rem, 0.8fr) minmax(0, 1.45fr);
+  gap: 1.35rem;
+  align-items: start;
+}
+
+/* Left Ticket Stack */
+.buyer-wallet-list-card {
+  padding: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.buyer-wallet-list-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.buyer-wallet-list-card__title {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.buyer-wallet-list-card__sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.buyer-wallet-stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.buyer-wallet-item {
+  appearance: none;
+  width: 100%;
+  padding: 0.65rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--background);
+  color: var(--text);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.buyer-wallet-item:hover {
+  background: var(--surface);
+  border-color: var(--brand-blue);
+}
+
+.buyer-wallet-item.is-selected {
+  background: var(--surface);
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 2px var(--brand-blue), var(--shadow-xs);
+}
+
+.buyer-wallet-item__thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--brand-navy);
+}
+
+.buyer-wallet-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.buyer-wallet-item__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.buyer-wallet-item__date {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.buyer-wallet-item__name {
+  font-family: var(--heading-font);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buyer-wallet-item__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Right Column: Perforated Digital Pass + Resale Accordion */
+.buyer-pass-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.buyer-pass-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+/* Dark --brand-navy Pass Header */
+.buyer-pass-card__header {
+  position: relative;
+  background: var(--brand-stage-glow), var(--brand-navy);
+  color: #ffffff;
+  padding: 1.5rem 1.65rem 1.35rem;
+  overflow: hidden;
+}
+
+.buyer-pass-card__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.buyer-pass-card__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    rgba(7, 14, 34, 0.95) 0%,
+    rgba(14, 27, 61, 0.84) 65%,
+    rgba(7, 14, 34, 0.65) 100%
+  );
+  pointer-events: none;
+}
+
+.buyer-pass-card__header-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.buyer-pass-card__top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.buyer-pass-card__top-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.buyer-pass-card__event-title {
+  color: #ffffff;
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.14;
+}
+
+.buyer-pass-card__sub-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  color: #cbd5e1;
+}
+
+/* Authentic Perforated Ticket Divider */
+.buyer-pass-perforation {
+  position: relative;
+  height: 26px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+}
+
+.buyer-pass-perforation__line {
+  width: 100%;
+  margin: 0 1.4rem;
+  border-top: 2px dashed var(--line);
+}
+
+.buyer-pass-perforation__notch {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--background);
+  border: 1px solid var(--line);
+  transform: translateY(-50%);
+}
+
+.buyer-pass-perforation__notch--left {
+  left: -13px;
+}
+
+.buyer-pass-perforation__notch--right {
+  right: -13px;
+}
+
+/* Pass Body: Specs + QR Stub */
+.buyer-pass-card__body {
+  padding: 0.65rem 1.65rem 1.65rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(14.5rem, 16.5rem);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.buyer-pass-card__details {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.buyer-pass-specs {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1.1rem;
+}
+
+.buyer-pass-specs__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.buyer-pass-specs__item--wide {
+  grid-column: 1 / -1;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line-subtle);
+}
+
+.buyer-pass-specs__item dt {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.buyer-pass-specs__item dd {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.buyer-pass-specs__sub {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.buyer-pass-uuid {
+  font-size: 0.78rem;
+  color: var(--brand-navy);
+  background: var(--surface-muted);
+  padding: 0.3rem 0.55rem;
+  border-radius: var(--radius-xs);
+  word-break: break-all;
+}
+
+.buyer-inline-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.buyer-inline-note--danger {
+  color: var(--danger);
+}
+
+.buyer-qr-string-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.buyer-qr-string-box__label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.buyer-qr-string-box__feedback {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--success);
+}
+
+.buyer-pass-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 0.25rem;
+}
+
+.buyer-pass-actions__secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* QR PNG Stub */
+.buyer-pass-qr-stub {
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  text-align: center;
+}
+
+.buyer-qr-stage {
+  width: 100%;
+  max-width: 224px;
+  aspect-ratio: 1 / 1;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-xs);
+}
+
+.buyer-qr-stage__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.buyer-qr-fallback {
+  padding: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.38;
+}
+
+.buyer-qr-fallback strong {
+  color: var(--text);
+  font-size: 0.86rem;
+}
+
+.buyer-qr-fallback--danger strong {
+  color: var(--danger);
+}
+
+.buyer-qr-fallback--used strong {
+  color: var(--warning);
+}
+
+.buyer-pass-qr-stub__caption {
+  font-size: 0.73rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+/* Protected Resale Collapsible Section */
+.buyer-resale-card {
+  overflow: hidden;
+}
+
+.buyer-resale-card__toggle {
+  appearance: none;
+  width: 100%;
+  padding: 1.05rem 1.35rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+}
+
+.buyer-resale-card__toggle:hover {
+  background: var(--surface-muted);
+}
+
+.buyer-resale-card__toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.buyer-resale-card__title {
+  font-family: var(--heading-font);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.buyer-resale-card__subtitle {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.buyer-resale-card__content {
+  padding: 1.15rem 1.35rem 1.35rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.buyer-resale-caps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.buyer-resale-caps__box {
+  padding: 0.75rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.buyer-resale-caps__box span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.buyer-resale-caps__box strong {
+  font-family: var(--heading-font);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.buyer-resale-caps__box--highlight {
+  background: var(--success-soft);
+  border-color: #a7f3d0;
+}
+
+.buyer-resale-caps__box--highlight span,
+.buyer-resale-caps__box--highlight strong {
+  color: var(--success);
+}
+
+.buyer-resale-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.buyer-resale-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.buyer-quick-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.2rem;
+}
+
+.buyer-mini-pill {
+  appearance: none;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--background);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.buyer-mini-pill:hover {
+  border-color: var(--brand-blue);
+  color: var(--brand-blue);
+}
+
+.buyer-mini-pill.is-active {
+  background: var(--accent-soft);
+  border-color: var(--brand-blue);
+  color: var(--brand-blue-dark);
+}
+
+.buyer-mini-pill--warn:hover {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.buyer-resale-form__footer {
+  grid-column: 1 / -1;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.buyer-resale-form__rule {
+  font-size: 0.78rem;
+  color: var(--muted);
+  max-width: 56ch;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+
+@media (max-width: 1120px) {
+  .buyer-profile-bar__chips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .buyer-store-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .buyer-checkout {
+    position: static;
+  }
+
+  .buyer-wallet-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 780px) {
+  .buyer-profile-bar__chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .buyer-event-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .buyer-pass-card__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .buyer-pass-qr-stub {
+    order: -1;
+  }
+
+  .buyer-resale-caps,
+  .buyer-resale-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .buyer-profile-bar__chips {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .buyer-pay-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .buyer-pass-specs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
